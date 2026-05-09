@@ -2,7 +2,7 @@
 "use client";
 import API_BASE_URL from "@/lib/api";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User as UserIcon, Shield, Briefcase, Mail, Building, Plus, MoreVertical, Trash2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import {
+  User as UserIcon,
+  Shield,
+  Mail,
+  Building,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  Users,
+} from "lucide-react";
 
 interface User {
   department: string | { name: string };
@@ -102,8 +111,13 @@ export default function UsersTab() {
         setDepartments(deptData.departments || []);
         if (meData?.departmentId) {
           setManagerDeptId(meData.departmentId);
-          setNewUser(prev => ({ ...prev, departmentId: meData.departmentId }));
-          const dept = deptData.departments?.find((d: Department) => d.id === meData.departmentId);
+          setNewUser((prev) => ({
+            ...prev,
+            departmentId: meData.departmentId,
+          }));
+          const dept = deptData.departments?.find(
+            (d: Department) => d.id === meData.departmentId,
+          );
           if (dept) setManagerDeptName(dept.name);
         }
 
@@ -133,7 +147,7 @@ export default function UsersTab() {
 
       const updatedUser = await res.json();
       setEmployeesList((prev) =>
-        prev.map((u) => (u.id === userId ? updatedUser.user : u))
+        prev.map((u) => (u.id === userId ? updatedUser.user : u)),
       );
 
       setEditingUserId(null);
@@ -189,227 +203,454 @@ export default function UsersTab() {
   };
 
   return (
-    <div className="min-h-screen text-gray-900 p-4 md:p-6 lg:p-8 font-sans select-none">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
-          User Management
-        </h1>
-        <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md rounded-lg px-4 py-2 text-sm w-full sm:w-auto font-medium transition-all">
-              + Add User
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-white border-gray-200 text-gray-800">
-            <DialogHeader>
-              <DialogTitle className="text-gray-900">Add New User</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right text-gray-700">
-                  Name
-                </Label>
-                <Input
-                  id="name"
-                  value={newUser.name}
-                  onChange={(e) =>
-                    setNewUser({ ...newUser, name: e.target.value })
-                  }
-                  className="col-span-3 border-gray-300"
-                />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="email" className="text-right text-gray-700">
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={newUser.email}
-                  onChange={(e) =>
-                    setNewUser({ ...newUser, email: e.target.value })
-                  }
-                  className="col-span-3 border-gray-300"
-                />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="password" className="text-right text-gray-700">
-                  Password
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={newUser.password}
-                  onChange={(e) =>
-                    setNewUser({ ...newUser, password: e.target.value })
-                  }
-                  className="col-span-3 border-gray-300"
-                />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="department" className="text-right text-gray-700">
-                  Dept
-                </Label>
-                <div className="col-span-3">
-                  <Input
-                    value={managerDeptName}
-                    disabled
-                    className="w-full bg-gray-100 border-gray-200 text-gray-600 font-medium cursor-not-allowed"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="role" className="text-right text-gray-700">
-                  Role
-                </Label>
-                <div className="col-span-3">
-                  <Input
-                    value="EMPLOYEE"
-                    disabled
-                    className="w-full bg-gray-100 border-gray-200 text-gray-600 font-medium cursor-not-allowed"
-                  />
-                </div>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button
-                onClick={handleAddUser}
-                className="bg-green-600 hover:bg-green-700 text-white border-none"
-              >
-                Create User
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+    <div className="min-h-screen p-5 bg-[#f5f7fb] text-gray-900">
+      {/* PAGE HEADER */}
+      <div className="rounded-[32px] border border-gray-200 bg-white p-8 shadow-sm">
+        <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:justify-between">
+          {/* LEFT */}
+          <div>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">
+              Manager Panel
+            </p>
 
-      <div className="flex flex-col xl:flex-row gap-6">
-        {/* Employees Section */}
-        <Card className="flex-1 rounded-xl shadow-lg bg-white/90 backdrop-blur-sm border border-gray-200">
-          <CardHeader className="p-4 md:p-6 border-b border-gray-100 flex flex-row items-center justify-between">
-            <CardTitle className="text-lg md:text-xl font-semibold text-gray-800 flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-indigo-500" /> Employees
-            </CardTitle>
-            <span className="bg-indigo-50 text-indigo-600 text-xs font-bold px-2 py-1 rounded-full">
-              {employeesList.length} Total
-            </span>
-          </CardHeader>
-          <CardContent className="p-4 md:p-6">
-            <div className="space-y-3">
-              {employeesList.map((user) => (
-                <motion.div
-                  key={user.id}
-                  layout
-                  className="flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all duration-200 p-4"
-                >
-                  {editingUserId === user.id ? (
-                    <div className="flex flex-col gap-3">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <h1 className="text-4xl font-black tracking-tight text-gray-900">
+              Team Members
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
+              Manage employees, monitor access roles, and organize department
+              level operations efficiently.
+            </p>
+          </div>
+
+          {/* ACTIONS */}
+          <div className="flex flex-wrap gap-4">
+            <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
+              <DialogTrigger asChild>
+                <Button className="h-14 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 px-8 text-base font-bold text-white shadow-lg shadow-indigo-200 transition-all hover:-translate-y-1">
+                  <Plus className="mr-2 h-5 w-5" />
+                  Add User
+                </Button>
+              </DialogTrigger>
+
+              {/* MODAL */}
+              <DialogContent className="max-w-5xl overflow-hidden rounded-[32px] border-0 bg-white p-0 shadow-[0_30px_80px_rgba(0,0,0,0.25)]">
+                {/* HEADER */}
+                <DialogHeader className="border-b border-gray-100 px-8 py-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <DialogTitle className="text-3xl font-black text-gray-900">
+                        Create New User
+                      </DialogTitle>
+
+                      <p className="mt-1 text-sm text-gray-500">
+                        Add employees to your department and assign operational
+                        access.
+                      </p>
+                    </div>
+                  </div>
+                </DialogHeader>
+
+                {/* BODY */}
+                <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.55fr] ">
+                  {/* LEFT */}
+                  <div className="space-y-5 p-8">
+                    {/* NAME */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-semibold text-gray-700">
+                        Full Name
+                      </Label>
+
+                      <Input
+                        value={newUser.name}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            name: e.target.value,
+                          })
+                        }
+                        placeholder="Enter employee name"
+                        className="h-12 rounded-2xl border-gray-200 bg-gray-50 px-4"
+                      />
+                    </div>
+
+                    {/* EMAIL */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-semibold text-gray-700">
+                        Email Address
+                      </Label>
+
+                      <Input
+                        type="email"
+                        value={newUser.email}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            email: e.target.value,
+                          })
+                        }
+                        placeholder="employee@company.com"
+                        className="h-12 rounded-2xl border-gray-200 bg-gray-50 px-4"
+                      />
+                    </div>
+
+                    {/* PASSWORD */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-semibold text-gray-700">
+                        Password
+                      </Label>
+
+                      <Input
+                        type="password"
+                        value={newUser.password}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            password: e.target.value,
+                          })
+                        }
+                        placeholder="Create secure password"
+                        className="h-12 rounded-2xl border-gray-200 bg-gray-50 px-4"
+                      />
+                    </div>
+                  </div>
+
+                  {/* RIGHT */}
+                  <div className="flex flex-col border-l border-gray-100 bg-gradient-to-b from-[#F8FAFF] to-[#EEF4FF] p-6">
+                    {/* TOP */}
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">
+                        Access Settings
+                      </h3>
+
+                      <p className="mt-1 text-sm leading-6 text-gray-500">
+                        Access is restricted to your department.
+                      </p>
+                    </div>
+
+                    {/* SETTINGS */}
+                    <div className="mt-6 space-y-4">
+                      {/* DEPARTMENT */}
+                      <div className="space-y-2">
+                        <Label className="text-sm font-semibold text-gray-700">
+                          Department
+                        </Label>
+
                         <Input
                           value={managerDeptName}
                           disabled
-                          className="w-full bg-gray-100 border-gray-200 text-gray-600 cursor-not-allowed"
+                          className="h-12 rounded-2xl border-gray-200 bg-white px-4 font-semibold text-gray-700"
                         />
-
-                        <SelectField
-                          value={editedUser.role || ""}
-                          onValueChange={(val) =>
-                            setEditedUser({ ...editedUser, role: val })
-                          }
-                        >
-                          <SelectTrigger className="w-full bg-gray-50 border-gray-200 text-gray-900">
-                            <SelectValue placeholder="Role" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-white border-gray-200">
-                            {hardcodedRoles.filter(r => r.name !== "ADMIN").map((role) => (
-                              <SelectItem key={role.id} value={role.name}>
-                                {role.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </SelectField>
                       </div>
 
-                      <div className="flex justify-end gap-2 mt-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setEditingUserId(null)}
-                          className="bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-gray-900"
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDelete(user.id)}
-                          className="bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 border-none px-3"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => handleSave(user.id)}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white"
-                        >
-                          Save Changes
-                        </Button>
+                      {/* ROLE */}
+                      <div className="space-y-2">
+                        <Label className="text-sm font-semibold text-gray-700">
+                          Role
+                        </Label>
+
+                        <Input
+                          value="EMPLOYEE"
+                          disabled
+                          className="h-12 rounded-2xl border-gray-200 bg-white px-4 font-semibold text-gray-700"
+                        />
                       </div>
                     </div>
-                  ) : (
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                      <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 shrink-0 bg-indigo-50 border border-indigo-100 rounded-full flex items-center justify-center">
-                          <UserIcon className="w-5 h-5 text-indigo-500" />
+
+                    {/* INFO */}
+                    <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
+                          <Shield className="h-5 w-5 text-blue-600" />
                         </div>
+
                         <div>
-                          <h4 className="font-semibold text-gray-900 leading-tight">
-                            {user.name}
+                          <h4 className="text-sm font-bold text-blue-900">
+                            Restricted Access
                           </h4>
-                          <div className="flex items-center gap-3 text-xs text-gray-500 mt-1">
-                            <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
-                              <Building className="w-3 h-3 text-gray-400" />
-                              {user.department && typeof user.department === "object"
-                                ? user.department.name
-                                : user.department || "No Dept"}
-                            </span>
-                            <span className="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-100 font-medium">
-                              <Shield className="w-3 h-3 text-blue-400" />
-                              {user.role || "No Role"}
-                            </span>
+
+                          <p className="mt-1 text-sm leading-5 text-blue-700">
+                            Managers can only create employees inside their own
+                            department.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* BUTTONS */}
+                    <div className="mt-6 flex items-center justify-end gap-3 border-t border-blue-100 pt-5">
+                      <Button
+                        variant="outline"
+                        className="h-11 rounded-xl px-5"
+                        onClick={() => setIsAddUserOpen(false)}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        onClick={handleAddUser}
+                        className="h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-6 font-semibold text-white shadow-lg shadow-indigo-200"
+                      >
+                        Create User
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+
+        {/* STATS */}
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {/* TOTAL */}
+          <div className="rounded-3xl border border-gray-100 bg-[#fafbff] p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-gray-500">
+                  Total Employees
+                </p>
+
+                <h2 className="mt-3 text-4xl font-black text-gray-900">
+                  {employeesList.length}
+                </h2>
+              </div>
+
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100">
+                <Users className="h-8 w-8 text-indigo-600" />
+              </div>
+            </div>
+          </div>
+
+          {/* APPROVED */}
+          <div className="rounded-3xl border border-gray-100 bg-[#fafbff] p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-gray-500">
+                  Approved Users
+                </p>
+
+                <h2 className="mt-3 text-4xl font-black text-emerald-600">
+                  {employeesList.filter((u) => u.approved).length}
+                </h2>
+              </div>
+
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
+                <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+              </div>
+            </div>
+          </div>
+
+          {/* DEPARTMENT */}
+          <div className="rounded-3xl border border-gray-100 bg-[#fafbff] p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-gray-500">
+                  Department
+                </p>
+
+                <h2 className="mt-3 text-2xl font-black text-blue-700">
+                  {managerDeptName || "Loading"}
+                </h2>
+              </div>
+
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100">
+                <Building className="h-8 w-8 text-blue-600" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* EMPLOYEES SECTION */}
+      <div className="mt-8">
+        <Card className="overflow-hidden rounded-[32px] border-0 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.06)]">
+          {/* HEADER */}
+          <CardHeader className="border-b border-gray-100 px-8 py-7">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <CardTitle className="text-3xl font-black text-gray-900">
+                  Employees Directory
+                </CardTitle>
+
+                <p className="mt-2 text-sm leading-relaxed text-gray-500">
+                  View and manage all approved department employees.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-blue-50 px-5 py-3 text-sm font-semibold text-blue-700">
+                {employeesList.length} Active Members
+              </div>
+            </div>
+          </CardHeader>
+
+          {/* BODY */}
+          <CardContent className="p-8">
+            {employeesList.length > 0 ? (
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                {employeesList.map((user) => (
+                  <motion.div
+                    layout
+                    key={user.id}
+                    className="group rounded-[28px] border border-gray-100 bg-[#fafbff] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl"
+                  >
+                    {editingUserId === user.id ? (
+                      <div className="space-y-5">
+                        {/* TOP */}
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100">
+                            <UserIcon className="h-8 w-8 text-indigo-600" />
+                          </div>
+
+                          <div>
+                            <h3 className="text-xl font-bold text-gray-900">
+                              {user.name}
+                            </h3>
+
+                            <p className="mt-1 text-sm text-gray-500">
+                              {user.email}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* EDIT FORM */}
+                        <div className="grid grid-cols-1 gap-4">
+                          <Input
+                            value={managerDeptName}
+                            disabled
+                            className="h-12 rounded-2xl border-gray-200 bg-white"
+                          />
+
+                          <SelectField
+                            value={editedUser.role || ""}
+                            onValueChange={(val) =>
+                              setEditedUser({
+                                ...editedUser,
+                                role: val,
+                              })
+                            }
+                          >
+                            <SelectTrigger className="h-12 rounded-2xl border-gray-200 bg-white">
+                              <SelectValue placeholder="Select Role" />
+                            </SelectTrigger>
+
+                            <SelectContent>
+                              {hardcodedRoles
+                                .filter((r) => r.name !== "ADMIN")
+                                .map((role) => (
+                                  <SelectItem key={role.id} value={role.name}>
+                                    {role.name}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </SelectField>
+                        </div>
+
+                        {/* ACTIONS */}
+                        <div className="flex gap-3 pt-2">
+                          <Button
+                            onClick={() => setEditingUserId(null)}
+                            className="flex-1 rounded-2xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                          >
+                            Cancel
+                          </Button>
+
+                          <Button
+                            onClick={() => handleDelete(user.id)}
+                            className="rounded-2xl bg-red-50 px-5 text-red-600 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-5 w-5" />
+                          </Button>
+
+                          <Button
+                            onClick={() => handleSave(user.id)}
+                            className="flex-1 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white"
+                          >
+                            Save Changes
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-6">
+                        {/* TOP */}
+                        <div className="flex items-start justify-between gap-5">
+                          <div className="flex items-center gap-4">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-100">
+                              <UserIcon className="h-8 w-8 text-indigo-600" />
+                            </div>
+
+                            <div>
+                              <h3 className="text-xl font-bold text-gray-900">
+                                {user.name}
+                              </h3>
+
+                              <div className="mt-2 flex items-center gap-2 text-sm text-gray-500">
+                                <Mail className="h-4 w-4" />
+                                {user.email}
+                              </div>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={() => {
+                              setEditingUserId(user.id);
+                              setEditedUser({
+                                departmentId: user.departmentId || "",
+                                role: user.role || "",
+                              });
+                            }}
+                            className="rounded-2xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-600 transition-all hover:border-indigo-200 hover:bg-indigo-50"
+                          >
+                            Edit
+                          </button>
+                        </div>
+
+                        {/* META */}
+                        <div className="flex flex-wrap gap-3">
+                          <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700">
+                            <Building className="h-4 w-4 text-gray-400" />
+
+                            {user.department &&
+                            typeof user.department === "object"
+                              ? user.department.name
+                              : user.department || "No Department"}
+                          </div>
+
+                          <div className="flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700">
+                            <Shield className="h-4 w-4" />
+                            {user.role}
+                          </div>
+
+                          <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">
+                            <CheckCircle2 className="h-4 w-4" />
+                            Approved
                           </div>
                         </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingUserId(user.id);
-                          setEditedUser({
-                            departmentId: user.departmentId || "",
-                            role: user.role || "",
-                          });
-                        }}
-                        className="text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700 font-medium px-3 shrink-0"
-                      >
-                        Edit
-                      </Button>
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-              {employeesList.length === 0 && (
-                <div className="text-center py-8 text-gray-500 text-sm">
-                  No approved employees found.
-                </div>
-              )}
-            </div>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-dashed border-gray-200 bg-gray-50 p-16 text-center">
+                <Users className="mx-auto h-14 w-14 text-gray-300" />
+
+                <h3 className="mt-5 text-xl font-bold text-gray-700">
+                  No Employees Found
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-500">
+                  Employees will appear here once added.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
 
+      {/* ERROR TOAST */}
       {error && (
-        <div className="fixed bottom-6 left-6 bg-red-600 text-white p-3 rounded-lg shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-red-600 px-5 py-4 text-sm font-semibold text-white shadow-2xl">
           {error}
         </div>
       )}

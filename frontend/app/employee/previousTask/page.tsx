@@ -11,6 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Archive,
+  Clock,
+  Loader2,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 
 interface Task {
   id: string;
@@ -94,11 +101,11 @@ export default function PreviousTasksSection() {
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case TASK_STATUS_CONFIG.COMPLETED.label:
-        return TASK_STATUS_CONFIG.COMPLETED.colorClass;
+        return TASK_STATUS_CONFIG.COMPLETED.text;
       case TASK_STATUS_CONFIG.DELAYED.label:
-        return TASK_STATUS_CONFIG.DELAYED.colorClass;
+        return TASK_STATUS_CONFIG.DELAYED.text;
       default:
-        return TASK_STATUS_CONFIG.ACTIVE.colorClass;
+        return TASK_STATUS_CONFIG.ACTIVE.text;
     }
   };
 
@@ -135,40 +142,115 @@ export default function PreviousTasksSection() {
   );
 
   return (
-    <div className="p-6 min-h-screen">
-      <h2 className="text-3xl font-bold mb-6 text-gray-800">
-        Completed & Delayed Tasks
-      </h2>
+  <div className="min-h-screen p-5 bg-[#f5f7fb] text-gray-900">
 
+    {/* PAGE HEADER */}
+    <div className="rounded-[32px] border border-gray-200 bg-white p-8 shadow-sm">
 
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
 
+        {/* LEFT */}
+        <div>
 
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">
+            Employee Workspace
+          </p>
 
-      {/* Filters */}
-      <div className="mb-8 flex flex-wrap gap-4">
-        <div className="flex flex-col">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Priority
+          <h1 className="text-4xl font-black tracking-tight text-gray-900">
+            Previous Tasks
+          </h1>
+
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
+            Review completed and delayed assignments, track past work history and monitor delivery performance.
+          </p>
+        </div>
+
+        {/* STATS */}
+        <div className="grid grid-cols-2 gap-4">
+
+          {/* COMPLETED */}
+          <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+
+            <p className="text-sm font-semibold text-gray-500">
+              Completed
+            </p>
+
+            <h2 className="mt-2 text-3xl font-black text-emerald-600">
+              {
+                previousTasks.filter(
+                  (t) => t.status === "COMPLETED"
+                ).length
+              }
+            </h2>
+          </div>
+
+          {/* DELAYED */}
+          <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+
+            <p className="text-sm font-semibold text-gray-500">
+              Delayed
+            </p>
+
+            <h2 className="mt-2 text-3xl font-black text-rose-600">
+              {
+                previousTasks.filter(
+                  (t) => t.status === "DELAYED"
+                ).length
+              }
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* FILTER BAR */}
+    <div className="p-6">
+
+      <div className="flex flex-wrap items-end gap-5">
+
+        {/* PRIORITY */}
+        <div className="space-y-2">
+
+          <label className="text-sm font-semibold text-gray-600">
+            Filter by Priority
           </label>
+
           <SelectField
             value={selectedPriority}
             onValueChange={setSelectedPriority}
           >
-            <SelectTrigger className="w-[180px] bg-white border-gray-300">
+
+            <SelectTrigger className="h-12 w-[220px] rounded-2xl border-gray-200 bg-white">
               <SelectValue placeholder="All Priorities" />
             </SelectTrigger>
+
             <SelectContent>
-              <SelectItem value="All">All Priorities</SelectItem>
+
+              <SelectItem value="All">
+                All Priorities
+              </SelectItem>
+
               {priorities.map((priority) => (
-                <SelectItem key={priority.id} value={priority.name}>
+
+                <SelectItem
+                  key={priority.id}
+                  value={priority.name}
+                >
+
                   <div className="flex items-center gap-2">
-                    {/* Placeholder colors since we might not have color in state yet */}
+
                     <span
-                      className={`h-2 w-2 rounded-full ${priority.name === 'High' ? 'bg-red-500' :
-                        priority.name === 'Medium' ? 'bg-amber-500' :
-                          priority.name === 'Low' ? 'bg-emerald-500' : 'bg-gray-400'
-                        }`}
+                      className={`h-2.5 w-2.5 rounded-full ${
+                        priority.name === "High"
+                          ? "bg-red-500"
+                          : priority.name === "Medium"
+                            ? "bg-amber-500"
+                            : priority.name === "Low"
+                              ? "bg-emerald-500"
+                              : "bg-gray-400"
+                      }`}
                     />
+
                     {priority.name}
                   </div>
                 </SelectItem>
@@ -177,147 +259,301 @@ export default function PreviousTasksSection() {
           </SelectField>
         </div>
 
-        <div className="flex flex-col">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Status
+        {/* STATUS */}
+        <div className="space-y-2">
+
+          <label className="text-sm font-semibold text-gray-600">
+            Filter by Status
           </label>
+
           <SelectField
             value={selectedStatus}
             onValueChange={setSelectedStatus}
           >
-            <SelectTrigger className="w-[180px] bg-white border-gray-300">
+
+            <SelectTrigger className="h-12 w-[220px] rounded-2xl border-gray-200 bg-white">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
+
             <SelectContent>
-              <SelectItem value="All">All Statuses</SelectItem>
-              <SelectItem value="COMPLETED">
-                <span className="text-green-600 font-medium">Completed</span>
+
+              <SelectItem value="All">
+                All Statuses
               </SelectItem>
+
+              <SelectItem value="COMPLETED">
+
+                <span className="font-semibold text-emerald-600">
+                  Completed
+                </span>
+              </SelectItem>
+
               <SelectItem value="DELAYED">
-                <span className="text-amber-600 font-medium">Delayed</span>
+
+                <span className="font-semibold text-rose-600">
+                  Delayed
+                </span>
               </SelectItem>
             </SelectContent>
           </SelectField>
         </div>
-      </div>
 
-      {/* Loading State */}
-      {loading && (
-        <p className="text-center text-lg text-gray-500">
-          Loading previous tasks...
-        </p>
-      )}
-
-      {/* Error State */}
-      {error && <p className="text-center text-red-600 text-lg">{error}</p>}
-
-      {/* Main Content */}
-      {!loading && !error && sortedDates.length === 0 && (
-        <p className="text-gray-500 text-center mt-10">
-          No tasks found.
-        </p>
-      )}
-
-      {!loading && !error && sortedDates.length > 0 && (
-        <div className="space-y-10">
-          {sortedDates.map((dateKey) => (
-            <div key={dateKey}>
-              <h3 className="text-lg font-semibold text-gray-700 border-gray-300 mb-4 border-b">
-                {dateKey === "Unknown Date"
-                  ? "Unknown Deadline"
-                  : new Date(dateKey).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {groupedTasks[dateKey].map((task) => (
-                  <div
-                    key={task.id}
-                    onClick={() => setSelectedTaskId(task.id)}
-                    className={`relative cursor-pointer border border-gray-200 rounded-2xl shadow-sm pt-3 p-4 bg-white hover:shadow-md hover:border-indigo-200 transition ${task.status === TASK_STATUS_CONFIG.DELAYED.label
-                      ? TASK_STATUS_CONFIG.DELAYED.colorClass
-                      : ""
-                      }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                        {task.readableId ? `CYN-0${task.readableId}` : "N/A"}
-                      </span>
-                      {task.priority && (
-                        <div className="flex items-center gap-1.5 shrink-0 bg-gray-50 px-2 py-1 rounded-full border border-gray-100">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: task.priority.color }}
-                          />
-                          <span className="text-[10px] font-medium text-gray-600 uppercase">
-                            {task.priority.name}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="text-xl font-semibold text-blue-700 leading-tight mb-3">
-                      {task.title?.toUpperCase() ?? "UNTITLED TASK"}
-                    </h3>
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-3">
-                      {task.description || "No description provided."}
-                    </p>
-                    <div className="text-sm text-gray-500 space-y-1">
-                      <p>
-                        <span className="font-medium text-gray-700">
-                          Deadline:
-                        </span>{" "}
-                        {task.deadline
-                          ? new Date(task.deadline).toLocaleString()
-                          : "N/A"}
-                      </p>
-
-                      <p>
-                        <span className="font-medium text-gray-700">
-                          Assigned By:
-                        </span>{" "}
-                        {task.assignedBy?.name ?? "Unknown"}
-                      </p>
-                    </div>
-                    <div className=" flex justify-end">
-                      <span
-                        className={` text-xs font-semibold rounded-full ${getStatusColor(
-                          task.status,
-                        )}`}
-                      >
-                        {task.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
+        {/* INFO */}
+        <div className="flex h-12 items-center rounded-2xl bg-indigo-50 px-5 text-sm font-medium text-indigo-700">
+          Historical task records and completion analytics
         </div>
-      )}
+      </div>
+    </div>
 
-      {/* Modal */}
-      {selectedTaskId && (
+    {/* LOADING */}
+    {loading && (
+
+      <div className="mt-8 rounded-[32px] border border-gray-200 bg-white p-16 shadow-sm">
+
+        <div className="flex flex-col items-center justify-center text-center">
+
+          <Loader2 className="h-12 w-12 animate-spin text-indigo-600" />
+
+          <h3 className="mt-6 text-2xl font-black text-gray-900">
+            Loading Previous Tasks
+          </h3>
+
+          <p className="mt-2 text-gray-500">
+            Fetching completed and delayed assignments...
+          </p>
+        </div>
+      </div>
+    )}
+
+    {/* ERROR */}
+    {error && (
+
+      <div className="mt-8 rounded-[32px] border border-red-100 bg-white p-10 shadow-sm">
+
+        <div className="flex items-center gap-4">
+
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100">
+
+            <TriangleAlert className="h-7 w-7 text-red-600" />
+          </div>
+
+          <div>
+
+            <h3 className="text-xl font-black text-gray-900">
+              Failed To Load Tasks
+            </h3>
+
+            <p className="mt-1 text-gray-500">
+              {error}
+            </p>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* TASKS */}
+    {!loading && !error && (
+
+      <div className="mt-8">
+
+        {sortedDates.length === 0 ? (
+
+          <div className="rounded-[32px] border border-dashed border-gray-200 bg-white p-20 text-center shadow-sm">
+
+            <Archive className="mx-auto h-16 w-16 text-gray-300" />
+
+            <h3 className="mt-6 text-2xl font-black text-gray-900">
+              No Previous Tasks
+            </h3>
+
+            <p className="mt-3 text-gray-500">
+              Completed or delayed tasks will appear here.
+            </p>
+          </div>
+
+        ) : (
+
+          <div className="space-y-10">
+
+            {sortedDates.map((dateKey) => (
+
+              <div key={dateKey}>
+
+                {/* DATE */}
+                <div className="mb-5 flex items-center gap-4">
+
+                  <div className="h-px flex-1 bg-gray-200" />
+
+                  <div className="rounded-full border border-gray-200 bg-white px-5 py-2 text-sm font-bold text-gray-700 shadow-sm">
+
+                    {dateKey === "Unknown Date"
+                      ? "Unknown Deadline"
+                      : new Date(dateKey).toLocaleDateString(
+                          undefined,
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          }
+                        )}
+                  </div>
+
+                  <div className="h-px flex-1 bg-gray-200" />
+                </div>
+
+                {/* TASK GRID */}
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+
+                  {groupedTasks[dateKey].map((task) => (
+
+                    <div
+                      key={task.id}
+                      onClick={() => setSelectedTaskId(task.id)}
+                      className="group cursor-pointer rounded-[28px] border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)]"
+                    >
+
+                      <div className="flex h-full flex-col justify-between">
+
+                        {/* TOP */}
+                        <div>
+
+                          {/* TOP BAR */}
+                          <div className="mb-4 flex items-center justify-between gap-3">
+
+                            <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-blue-700">
+
+                              {task.readableId
+                                ? `CYN-0${task.readableId}`
+                                : "N/A"}
+                            </span>
+
+                            {task.priority && (
+
+                              <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5">
+
+                                <span
+                                  className="h-2.5 w-2.5 rounded-full"
+                                  style={{
+                                    backgroundColor:
+                                      task.priority.color,
+                                  }}
+                                />
+
+                                <span className="text-[11px] font-bold uppercase tracking-wide text-gray-600">
+                                  {task.priority.name}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* TITLE */}
+                          <h3 className="text-xl font-black text-gray-900 transition-colors group-hover:text-indigo-600">
+
+                            {task.title || "UNTITLED TASK"}
+                          </h3>
+
+                          {/* DESC */}
+                          <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-gray-600">
+
+                            {task.description ||
+                              "No description provided."}
+                          </p>
+
+                          {/* META */}
+                          <div className="mt-6 space-y-3">
+
+                            {/* DEADLINE */}
+                            <div className="flex items-center gap-3 rounded-2xl bg-[#fafbff] px-4 py-3">
+
+                              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100">
+
+                                <Clock className="h-5 w-5 text-indigo-600" />
+                              </div>
+
+                              <div>
+
+                                <p className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                                  Deadline
+                                </p>
+
+                                <p className="mt-1 text-sm font-semibold text-gray-800">
+
+                                  {task.deadline
+                                    ? new Date(
+                                        task.deadline
+                                      ).toLocaleString()
+                                    : "N/A"}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* ASSIGNED */}
+                            <div className="flex items-center justify-between rounded-2xl bg-[#fafbff] px-4 py-3">
+
+                              <div>
+
+                                <p className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                                  Assigned By
+                                </p>
+
+                                <p className="mt-1 text-sm font-semibold text-indigo-600">
+
+                                  {task.assignedBy?.name ||
+                                    "Unknown"}
+                                </p>
+                              </div>
+
+                              <span
+                                className={`rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wide ${getStatusColor(
+                                  task.status
+                                )}`}
+                              >
+                                {task.status}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    {/* TASK DETAIL MODAL */}
+    {selectedTaskId && (
+
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        onClick={() => setSelectedTaskId(null)}
+      >
+
         <div
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 backdrop-blur-sm"
-          onClick={() => setSelectedTaskId(null)}
+          className="relative max-h-[95vh] w-full max-w-6xl overflow-hidden rounded-[32px] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.25)]"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-[95%] max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative animate-fadeIn"
-            onClick={(e) => e.stopPropagation()}
+
+          {/* CLOSE */}
+          <button
+            onClick={() => setSelectedTaskId(null)}
+            className="absolute right-5 top-5 z-50 flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-lg transition-all hover:scale-105 hover:bg-gray-100"
           >
-            <button
-              onClick={() => setSelectedTaskId(null)}
-              className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  text-gray-500 hover:text-red-600 text-lg font-semibold"
-            >
-              ✕
-            </button>
+
+            <X className="h-5 w-5 text-gray-700" />
+          </button>
+
+          {/* CONTENT */}
+          <div className="max-h-[95vh] overflow-y-auto">
+
             <ClientTaskDetail taskId={selectedTaskId} />
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    )}
+  </div>
+);
 }

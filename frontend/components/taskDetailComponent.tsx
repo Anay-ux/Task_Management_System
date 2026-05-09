@@ -94,7 +94,7 @@ export default function TaskDetailComponent({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase ${TASK_STATUS_CONFIG[task.status].colorClass} border border-current/10`}
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase ${TASK_STATUS_CONFIG[task.status].text} border border-current/10`}
             >
               {TASK_STATUS_CONFIG[task.status].label}
             </span>

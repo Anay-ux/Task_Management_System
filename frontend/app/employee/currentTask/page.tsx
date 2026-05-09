@@ -3,7 +3,13 @@
 import React, { useState, useEffect, useCallback } from "react";
 import API_BASE_URL from "@/lib/api";
 import { format } from "date-fns";
-import { CheckCircle, Clock } from "lucide-react";
+import {
+  CheckCircle,
+  Clock,
+  Loader2,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import ClientTaskDetail from "@/components/ClientTaskDetail";
 import { TASK_STATUS_CONFIG } from "@/lib/taskStatus";
 import {
@@ -198,42 +204,109 @@ export default function CurrentTasksSection() {
   );
 
   return (
-    <div className="min-h-screen p-6">
-      <h2 className="text-3xl font-bold mb-6 text-gray-700">
-        My Current Tasks
-      </h2>
+  <div className="min-h-screen p-5 bg-[#f5f7fb] text-gray-900">
 
-      {/* Filters */}
-      <div className="mb-8 flex flex-wrap gap-4">
-        <div className="flex flex-col">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Priority
+    {/* PAGE HEADER */}
+    <div className="rounded-[32px] border border-gray-200 bg-white p-8 shadow-sm">
+
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
+
+        {/* LEFT */}
+        <div>
+
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">
+            Employee Workspace
+          </p>
+
+          <h1 className="text-4xl font-black tracking-tight text-gray-900">
+            Current Tasks
+          </h1>
+
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
+            View active assignments, monitor deadlines and complete operational tasks.
+          </p>
+        </div>
+
+        {/* STATS */}
+        <div className="grid grid-cols-2 gap-4">
+
+          {/* TOTAL */}
+          <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+
+            <p className="text-sm font-semibold text-gray-500">
+              Active Tasks
+            </p>
+
+            <h2 className="mt-2 text-3xl font-black text-blue-600">
+              {currentTasks.length}
+            </h2>
+          </div>
+
+          {/* FILTERED */}
+          <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+
+            <p className="text-sm font-semibold text-gray-500">
+              Showing
+            </p>
+
+            <h2 className="mt-2 text-3xl font-black text-indigo-600">
+              {filteredTasks.length}
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* FILTER BAR */}
+    <div className="p-6">
+
+      <div className="flex flex-wrap items-end gap-5">
+
+        {/* PRIORITY FILTER */}
+        <div className="space-y-2">
+
+          <label className="text-sm font-semibold text-gray-600">
+            Filter by Priority
           </label>
+
           <SelectField
             value={selectedPriority}
             onValueChange={setSelectedPriority}
           >
-            <SelectTrigger className="w-[180px] bg-white border-gray-300">
+
+            <SelectTrigger className="h-12 w-[220px] rounded-2xl border-gray-200 bg-white">
               <SelectValue placeholder="Filter by Priority" />
             </SelectTrigger>
+
             <SelectContent>
-              <SelectItem value="All">All Priorities</SelectItem>
+
+              <SelectItem value="All">
+                All Priorities
+              </SelectItem>
+
               {priorities.map((priority) => (
-                <SelectItem key={priority.id} value={priority.name}>
+
+                <SelectItem
+                  key={priority.id}
+                  value={priority.name}
+                >
+
                   <div className="flex items-center gap-2">
+
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className="h-2.5 w-2.5 rounded-full"
                       style={{
                         backgroundColor:
                           priority.name === "High"
-                            ? "#ef4444" // red
+                            ? "#ef4444"
                             : priority.name === "Medium"
-                              ? "#f59e0b" // amber
+                              ? "#f59e0b"
                               : priority.name === "Low"
-                                ? "#10b981" // emerald
+                                ? "#10b981"
                                 : "#6b7280",
                       }}
                     />
+
                     {priority.name}
                   </div>
                 </SelectItem>
@@ -241,92 +314,227 @@ export default function CurrentTasksSection() {
             </SelectContent>
           </SelectField>
         </div>
+
+        {/* INFO */}
+        <div className="flex h-12 items-center rounded-2xl bg-blue-50 px-5 text-sm font-medium text-blue-700">
+          Active tasks assigned to your workspace
+        </div>
       </div>
+    </div>
 
-      {loading && (
-        <p className="text-center text-lg text-indigo-500">Loading tasks...</p>
-      )}
-      {error && <p className="text-center text-red-600 text-lg">{error}</p>}
+    {/* LOADING */}
+    {loading && (
+      <div className="mt-8 rounded-[32px] border border-gray-200 bg-white p-16 shadow-sm">
 
-      {!loading && !error && (
-        <>
-          {sortedDates.length === 0 ? (
-            <p className="text-gray-500 text-center mt-10">
-              No tasks found.
+        <div className="flex flex-col items-center justify-center text-center">
+
+          <Loader2 className="h-12 w-12 animate-spin text-indigo-600" />
+
+          <h3 className="mt-6 text-2xl font-black text-gray-900">
+            Loading Tasks
+          </h3>
+
+          <p className="mt-2 text-gray-500">
+            Fetching your active assignments...
+          </p>
+        </div>
+      </div>
+    )}
+
+    {/* ERROR */}
+    {error && (
+      <div className="mt-8 rounded-[32px] border border-red-100 bg-white p-10 shadow-sm">
+
+        <div className="flex items-center gap-4">
+
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100">
+
+            <TriangleAlert className="h-7 w-7 text-red-600" />
+          </div>
+
+          <div>
+
+            <h3 className="text-xl font-black text-gray-900">
+              Failed To Load Tasks
+            </h3>
+
+            <p className="mt-1 text-gray-500">
+              {error}
             </p>
-          ) : (
-            sortedDates.map((date: string) => (
-              <div key={date} className="mb-10">
-                <h3 className="text-xl font-semibold text-gray-700 mb-4 border-b border-gray-300 pb-1">
-                  {format(new Date(date), "EEEE, dd MMM yyyy")}
-                </h3>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* TASKS */}
+    {!loading && !error && (
+      <div className="mt-8">
+
+        {sortedDates.length === 0 ? (
+
+          <div className="rounded-[32px] border border-dashed border-gray-200 bg-white p-20 text-center shadow-sm">
+
+            <Clock className="mx-auto h-16 w-16 text-gray-300" />
+
+            <h3 className="mt-6 text-2xl font-black text-gray-900">
+              No Tasks Found
+            </h3>
+
+            <p className="mt-3 text-gray-500">
+              No active tasks match the selected filters.
+            </p>
+          </div>
+
+        ) : (
+
+          <div className="space-y-10">
+
+            {sortedDates.map((date: string) => (
+
+              <div key={date}>
+
+                {/* DATE HEADER */}
+                <div className="mb-5 flex items-center gap-4">
+
+                  <div className="h-px flex-1 bg-gray-200" />
+
+                  <div className="rounded-full bg-white px-5 py-2 text-sm font-bold text-gray-700 shadow-sm border border-gray-200">
+
+                    {format(
+                      new Date(date),
+                      "EEEE, dd MMM yyyy"
+                    )}
+                  </div>
+
+                  <div className="h-px flex-1 bg-gray-200" />
+                </div>
+
+                {/* TASK GRID */}
+                <div className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+
                   {groupedTasks[date].map((task: Task) => (
+
                     <div
                       key={task.id}
                       onClick={() => setSelectedTaskId(task.id)}
-                      className="relative bg-white shadow-md rounded-2xl border border-indigo-100 hover:shadow-lg hover:border-indigo-300 transition-all duration-200 cursor-pointer"
+                      className="group cursor-pointer rounded-[28px] border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)]"
                     >
-                      <div className="p-5 pt-2 flex flex-col h-full justify-between">
+
+                      <div className="flex h-full flex-col justify-between">
+
+                        {/* TOP */}
                         <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                              {task.readableId ? `CYN-0${task.readableId}` : "N/A"}
+
+                          {/* TOP BAR */}
+                          <div className="mb-4 flex items-center justify-between gap-3">
+
+                            <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-blue-700">
+
+                              {task.readableId
+                                ? `CYN-0${task.readableId}`
+                                : "N/A"}
                             </span>
+
                             {task.priority && (
-                              <div className="flex items-center gap-1.5 shrink-0 bg-gray-50 px-2 py-1 rounded-full border border-gray-100">
+
+                              <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5">
+
                                 <span
-                                  className="h-2 w-2 rounded-full"
+                                  className="h-2.5 w-2.5 rounded-full"
                                   style={{
-                                    backgroundColor: task.priority.color,
+                                    backgroundColor:
+                                      task.priority.color,
                                   }}
                                 />
-                                <span className="text-[10px] font-medium uppercase text-gray-600">
+
+                                <span className="text-[11px] font-bold uppercase tracking-wide text-gray-600">
                                   {task.priority.name}
                                 </span>
                               </div>
                             )}
                           </div>
-                          <h4 className="text-lg font-semibold text-indigo-700 mb-2 line-clamp-1">
+
+                          {/* TITLE */}
+                          <h3 className="text-xl font-black text-gray-900 transition-colors group-hover:text-indigo-600">
+
                             {task.title}
-                          </h4>
-                          <p className="text-gray-600 text-sm mb-3 line-clamp-3">
+                          </h3>
+
+                          {/* DESCRIPTION */}
+                          <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-gray-600">
+
                             {task.description}
                           </p>
-                          <div className="flex items-center text-sm text-gray-500 mb-2">
-                            <Clock className="w-4 h-4 mr-1 text-indigo-500" />
-                            Deadline:{" "}
-                            {format(
-                              new Date(task.deadline),
-                              "dd MMM yyyy, hh:mm a",
-                            )}
-                          </div>
-                          <div className="text-sm text-gray-600 mb-2">
-                            Assigned by:{" "}
-                            <span className="font-medium text-indigo-600">
-                              {task.assignedBy?.name || "N/A"}
-                            </span>
-                          </div>
-                          <div className="text-sm text-gray-600">
-                            Status:{" "}
-                            <span
-                              className={`font-semibold ${TASK_STATUS_CONFIG[task.status as keyof typeof TASK_STATUS_CONFIG]?.colorClass || "text-gray-600"}`}
-                            >
-                              {task.status}
-                            </span>
+
+                          {/* META */}
+                          <div className="mt-6 space-y-3">
+
+                            {/* DEADLINE */}
+                            <div className="flex items-center gap-3 rounded-2xl bg-[#fafbff] px-4 py-3">
+
+                              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100">
+
+                                <Clock className="h-5 w-5 text-indigo-600" />
+                              </div>
+
+                              <div>
+
+                                <p className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                                  Deadline
+                                </p>
+
+                                <p className="mt-1 text-sm font-semibold text-gray-800">
+
+                                  {format(
+                                    new Date(task.deadline),
+                                    "dd MMM yyyy, hh:mm a"
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* ASSIGNED */}
+                            <div className="flex items-center justify-between rounded-2xl bg-[#fafbff] px-4 py-3">
+
+                              <div>
+
+                                <p className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                                  Assigned By
+                                </p>
+
+                                <p className="mt-1 text-sm font-semibold text-indigo-600">
+
+                                  {task.assignedBy?.name || "N/A"}
+                                </p>
+                              </div>
+
+                              <span
+                                className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
+                                  TASK_STATUS_CONFIG[
+                                    task.status as keyof typeof TASK_STATUS_CONFIG
+                                  ]?.text || "text-gray-600"
+                                } bg-white border border-gray-200`}
+                              >
+                                {task.status}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex justify-end">
+                        {/* ACTION */}
+                        <div className="mt-6 flex justify-end">
+
                           {task.status !== "COMPLETED" && (
+
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleComplete(task.id);
                               }}
-                              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors duration-200"
+                              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-all hover:-translate-y-0.5"
                             >
-                              <CheckCircle className="w-4 h-4" />
+
+                              <CheckCircle className="h-4 w-4" />
                               Mark Complete
                             </button>
                           )}
@@ -336,31 +544,42 @@ export default function CurrentTasksSection() {
                   ))}
                 </div>
               </div>
-            ))
-          )}
-        </>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
+    )}
 
-      {/* Task Detail Modal */}
-      {selectedTaskId && (
+    {/* TASK DETAIL MODAL */}
+    {selectedTaskId && (
+
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        onClick={() => setSelectedTaskId(null)}
+      >
+
         <div
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 backdrop-blur-sm"
-          onClick={() => setSelectedTaskId(null)}
+          className="relative max-h-[95vh] w-full max-w-6xl overflow-hidden rounded-[32px] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.25)]"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-[95%] max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative animate-fadeIn"
-            onClick={(e) => e.stopPropagation()}
+
+          {/* CLOSE */}
+          <button
+            onClick={() => setSelectedTaskId(null)}
+            className="absolute right-5 top-5 z-50 flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-lg transition-all hover:scale-105 hover:bg-gray-100"
           >
-            <button
-              onClick={() => setSelectedTaskId(null)}
-              className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  text-gray-500 hover:text-red-600 text-lg font-semibold"
-            >
-              ✕
-            </button>
+
+            <X className="h-5 w-5 text-gray-700" />
+          </button>
+
+          {/* CONTENT */}
+          <div className="max-h-[95vh] overflow-y-auto">
+
             <ClientTaskDetail taskId={selectedTaskId} />
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    )}
+  </div>
+);
 }

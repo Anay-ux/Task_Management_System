@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/util";
 
 export const SelectField = SelectPrimitive.Root;
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
+
 export const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
@@ -14,18 +16,23 @@ export const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-10 w-full text-gray-700 items-center justify-between rounded-md border border-input px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-      className,
+      "flex h-11 w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-700 shadow-sm outline-none transition-all",
+      "focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100",
+      "disabled:cursor-not-allowed disabled:opacity-50",
+      className
     )}
     {...props}
   >
     {children}
+
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-6 opacity-50" />
+      <ChevronDown className="h-4 w-4 text-gray-400" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
+
+SelectTrigger.displayName =
+  SelectPrimitive.Trigger.displayName;
 
 export const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
@@ -35,18 +42,20 @@ export const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "z-50 min-w-[8rem] bg-blue-50 text-gray-700 overflow-hidden rounded-md border shadow-md",
-        className,
+        "z-50 min-w-[8rem] overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-700 shadow-2xl",
+        className
       )}
       {...props}
     >
-      <SelectPrimitive.Viewport className={cn("p-1")}>
+      <SelectPrimitive.Viewport className="p-2">
         {children}
       </SelectPrimitive.Viewport>
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));
-SelectContent.displayName = SelectPrimitive.Content.displayName;
+
+SelectContent.displayName =
+  SelectPrimitive.Content.displayName;
 
 export const SelectLabel = SelectPrimitive.Label;
 
@@ -57,19 +66,27 @@ export const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-indigo-50 focus:text-indigo-900 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      className,
+      "relative flex w-full cursor-pointer select-none items-center rounded-xl px-3 py-2 text-sm outline-none transition-colors",
+      "hover:bg-indigo-50 focus:bg-indigo-50",
+      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      className
     )}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+    <span className="absolute right-3 flex h-4 w-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        {/* <Check className="h-4 w-4" /> */}
+        <Check className="h-4 w-4 text-indigo-500" />
       </SelectPrimitive.ItemIndicator>
     </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+
+    <SelectPrimitive.ItemText>
+      {children}
+    </SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
 ));
-SelectItem.displayName = SelectPrimitive.Item.displayName;
 
-export const SelectSeparator = SelectPrimitive.Separator;
+SelectItem.displayName =
+  SelectPrimitive.Item.displayName;
+
+export const SelectSeparator =
+  SelectPrimitive.Separator;

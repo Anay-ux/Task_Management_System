@@ -7,6 +7,9 @@ import { Loader2, CheckCircle, Clock } from "lucide-react";
 import { TaskStatus, TASK_STATUS_CONFIG } from "@/lib/taskStatus";
 import ClientTaskDetail from "@/components/ClientTaskDetail";
 import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { TriangleAlert, X } from "lucide-react";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Task {
   id: string;
@@ -134,132 +137,341 @@ export default function EmployeeDashboard() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-full">
-      {/* Left Column: KPI Cards */}
-      <div className="lg:col-span-1 space-y-4">
-        <KPICard
-          title="Total Tasks"
-          value={totalTasks}
-          color="bg-indigo-50 text-indigo-700 border-indigo-200"
-        />
-        <KPICard
-          title="Active Tasks"
-          value={activeTasks.length}
-          color="bg-indigo-50 text-indigo-700 border-indigo-200"
-        />
-        <KPICard
-          title="Delayed Tasks"
-          value={delayedTasks.length}
-          color="bg-red-50 text-red-700 border-red-200"
-        />
+  <div className="min-h-screen bg-[#f5f7fb] p-5 text-gray-900">
 
-        {/* Completion Rate with Donut Chart */}
-        <Card className="border border-gray-200 shadow-sm relative overflow-hidden bg-white">
-          <div className="p-4 flex flex-col items-center">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">
-              Completion Rate
-            </h3>
-            <div className="relative w-32 h-32">
-              <DonutChart percentage={completionRate} />
-              <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <span className="text-2xl font-bold text-gray-900">
-                  {completionRate}%
+    {/* HEADER */}
+    <div className="rounded-[32px] border border-gray-200 bg-white p-8 shadow-sm">
+
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
+
+        {/* LEFT */}
+        <div>
+
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">
+            Employee Workspace
+          </p>
+
+          <h1 className="text-4xl font-black tracking-tight text-gray-900">
+            My Dashboard
+          </h1>
+
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
+            Track assigned tasks, monitor deadlines and manage your operational workflow efficiently.
+          </p>
+        </div>
+
+        {/* RIGHT */}
+        <div className="rounded-3xl bg-[#fafbff] px-6 py-5">
+
+          <p className="text-sm font-semibold text-gray-500">
+            Completion Rate
+          </p>
+
+          <h2 className="mt-2 text-4xl font-black text-indigo-600">
+            {completionRate}%
+          </h2>
+        </div>
+      </div>
+
+      {/* KPI ROW */}
+      <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+
+        {/* TOTAL */}
+        <Card className="rounded-3xl border border-gray-100 bg-[#fafbff] shadow-none">
+
+          <div className="flex items-center justify-between p-6">
+
+            <div>
+
+              <p className="text-sm font-semibold text-gray-500">
+                Total Tasks
+              </p>
+
+              <h2 className="mt-3 text-4xl font-black text-gray-900">
+                {totalTasks}
+              </h2>
+            </div>
+
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100">
+              <Clock className="h-8 w-8 text-indigo-600" />
+            </div>
+          </div>
+        </Card>
+
+        {/* ACTIVE */}
+        <Card className="rounded-3xl border border-gray-100 bg-[#fafbff] shadow-none">
+
+          <div className="flex items-center justify-between p-6">
+
+            <div>
+
+              <p className="text-sm font-semibold text-gray-500">
+                Active Tasks
+              </p>
+
+              <h2 className="mt-3 text-4xl font-black text-blue-600">
+                {activeTasks.length}
+              </h2>
+            </div>
+
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100">
+              <Loader2 className="h-8 w-8 text-blue-600" />
+            </div>
+          </div>
+        </Card>
+
+        {/* DELAYED */}
+        <Card className="rounded-3xl border border-gray-100 bg-[#fafbff] shadow-none">
+
+          <div className="flex items-center justify-between p-6">
+
+            <div>
+
+              <p className="text-sm font-semibold text-gray-500">
+                Delayed Tasks
+              </p>
+
+              <h2 className="mt-3 text-4xl font-black text-rose-600">
+                {delayedTasks.length}
+              </h2>
+            </div>
+
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100">
+              <TriangleAlert className="h-8 w-8 text-rose-600" />
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+
+    {/* MAIN GRID */}
+    <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[1.5fr_0.8fr]">
+
+      {/* LEFT SIDE */}
+      <div className="space-y-8">
+
+        {/* KEEP YOUR EXISTING TASKS CARD EXACTLY AS IT IS */}
+        {/* START */}
+
+        <Card className="overflow-hidden rounded-[32px] border-0 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.06)]">
+
+          <CardHeader className="border-b border-gray-100 px-7 py-6">
+
+            <div className="flex items-center justify-between">
+
+              <div>
+
+                <CardTitle className="text-2xl font-black text-gray-900">
+                  My Tasks
+                </CardTitle>
+
+                <p className="mt-1 text-sm text-gray-500">
+                  Tasks currently assigned to you
+                </p>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-5 p-7">
+
+            {tasks.length > 0 ? (
+              tasks.map((task) => (
+
+                <div
+                  key={task.id}
+                  onClick={() => setSelectedTaskId(task.id)}
+                  className="cursor-pointer rounded-[28px] border border-gray-100 bg-[#fafbff] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl"
+                >
+
+                  <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+
+                    {/* LEFT */}
+                    <div className="flex-1">
+
+                      <div className="mb-3 flex flex-wrap items-center gap-3">
+
+                        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-blue-700">
+                          CYN-0{task.readableId}
+                        </span>
+
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
+                            TASK_STATUS_CONFIG[task.status]
+                              ?.text || ""
+                          } bg-white border border-gray-200`}
+                        >
+                          {task.status}
+                        </span>
+
+                        {task.priority && (
+                          <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1">
+
+                            <span
+                              className="h-2.5 w-2.5 rounded-full"
+                              style={{
+                                backgroundColor: task.priority.color,
+                              }}
+                            />
+
+                            <span className="text-xs font-bold uppercase tracking-wide text-gray-600">
+                              {task.priority.name}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <h3 className="text-xl font-bold text-gray-900">
+                        {task.title}
+                      </h3>
+
+                      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-gray-600">
+                        {task.description}
+                      </p>
+                    </div>
+
+                    {/* RIGHT */}
+                    <div className="flex flex-col gap-3 lg:min-w-[220px]">
+
+                      <div className="rounded-2xl bg-white p-4 shadow-sm">
+
+                        <p className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                          Deadline
+                        </p>
+
+                        <p className="mt-2 text-sm font-semibold text-gray-800">
+                          {task.deadline
+                            ? format(new Date(task.deadline), "PPPpp")
+                            : "N/A"}
+                        </p>
+                      </div>
+
+                      {task.status !== "COMPLETED" && (
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleComplete(task.id);
+                          }}
+                          className="h-12 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-200"
+                        >
+                          Mark Complete
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+
+              <div className="rounded-3xl border border-dashed border-gray-200 bg-gray-50 p-16 text-center">
+
+                <Clock className="mx-auto h-14 w-14 text-gray-300" />
+
+                <h3 className="mt-5 text-xl font-bold text-gray-700">
+                  No Tasks Available
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-500">
+                  Assigned tasks will appear here.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* END */}
+      </div>
+
+      {/* RIGHT SIDE */}
+      <div className="space-y-8">
+
+        {/* PERFORMANCE */}
+        <Card className="overflow-hidden rounded-[32px] border-0 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.06)]">
+
+          <div className="border-b border-gray-100 px-7 py-6">
+
+            <h2 className="text-2xl font-black text-gray-900">
+              Performance
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Overall task completion analytics
+            </p>
+          </div>
+
+          <div className="p-8">
+
+            <div className="flex justify-center">
+
+              <div className="relative h-60 w-60">
+
+                {/* KEEP YOUR EXISTING DONUT CHART AS IT IS */}
+                <DonutChart percentage={completionRate} />
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+
+                  <span className="text-5xl font-black text-gray-900">
+                    {completionRate}%
+                  </span>
+
+                  <span className="mt-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+                    Completion
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 rounded-3xl bg-[#fafbff] p-5">
+
+              <div className="flex items-center justify-between">
+
+                <span className="text-sm font-medium text-gray-600">
+                  Completed Tasks
+                </span>
+
+                <span className="text-lg font-bold text-emerald-600">
+                  {completedTasks.length}
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between">
+
+                <span className="text-sm font-medium text-gray-600">
+                  Delayed Tasks
+                </span>
+
+                <span className="text-lg font-bold text-rose-600">
+                  {delayedTasks.length}
                 </span>
               </div>
             </div>
-            <p className="text-xs text-center text-gray-500 mt-2">
-              {completedTasks.length + delayedTasks.length} of {totalTasks}{" "}
-              tasks completed
-            </p>
           </div>
         </Card>
       </div>
-
-      {/* Right Column: Task Lists */}
-      <div className="lg:col-span-3 space-y-6">
-        <Card className="h-full border border-gray-200 shadow-sm overflow-hidden bg-white">
-          <div className="bg-white border-b border-gray-100 pb-4 p-6">
-            <h2 className="text-xl font-bold text-gray-800">My Tasks</h2>
-          </div>
-          <div className="p-0">
-            <div className="flex flex-col h-full">
-              {/* Active Tasks Section - Limited to 3 */}
-              <div className="p-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                  Recent Active Tasks
-                </h2>
-                {activeTasks.length > 0 ? (
-                  <div className="space-y-4">
-                    {activeTasks.slice(0, 3).map((task) => (
-                      <DetailedTaskCard
-                        key={task.id}
-                        task={task}
-                        onClick={() => setSelectedTaskId(task.id)}
-                        onComplete={() => handleComplete(task.id)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-gray-500 italic">
-                    No active tasks currently.
-                  </p>
-                )}
-              </div>
-
-              <div className="border-t border-gray-100 mx-6"></div>
-
-              {/* Delayed Tasks Section - Limited to 3 */}
-              <div className="p-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-red-500"></span>
-                  Delayed Tasks
-                </h2>
-                {delayedTasks.length > 0 ? (
-                  <div className="space-y-4">
-                    {delayedTasks.slice(0, 3).map((task) => (
-                      <DetailedTaskCard
-                        key={task.id}
-                        task={task}
-                        isDelayed
-                        onClick={() => setSelectedTaskId(task.id)}
-                        onComplete={() => handleComplete(task.id)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-gray-500 italic indent-4">
-                    No delayed tasks.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* Task Detail Modal */}
-      {selectedTaskId && (
-        <div
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 backdrop-blur-sm"
-          onClick={() => setSelectedTaskId(null)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-[95%] max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative animate-fadeIn"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setSelectedTaskId(null)}
-              className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  text-gray-500 hover:text-red-600 text-lg font-semibold"
-            >
-              ✕
-            </button>
-            <ClientTaskDetail taskId={selectedTaskId} />
-          </div>
-        </div>
-      )}
     </div>
-  );
+
+    {/* TASK DETAIL MODAL */}
+{selectedTaskId && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+
+    <div className="relative max-h-[95vh] w-full max-w-6xl overflow-hidden rounded-[32px] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.25)]">
+
+      {/* CLOSE BUTTON */}
+      <button
+        onClick={() => setSelectedTaskId(null)}
+        className="absolute right-5 top-5 z-50 flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-lg transition-all hover:scale-105 hover:bg-gray-100"
+      >
+        <X className="h-5 w-5 text-gray-700" />
+      </button>
+
+      {/* CONTENT */}
+      <div className="max-h-[95vh] overflow-y-auto">
+        <ClientTaskDetail taskId={selectedTaskId} />
+      </div>
+    </div>
+  </div>
+)}
+  </div>
+);
 }
 
 function KPICard({

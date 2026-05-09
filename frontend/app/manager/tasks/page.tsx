@@ -212,9 +212,10 @@ export default function ManagerTasksPage() {
           deadline: task.deadline,
           assignedTo: task.assignedTo || { id: "", name: "N/A" },
           assignees: task.assignees || [],
-          department: task.assignees && task.assignees.length > 0
-            ? task.assignees[0].department?.name || "N/A"
-            : "N/A",
+          department:
+            task.assignees && task.assignees.length > 0
+              ? task.assignees[0].department?.name || "N/A"
+              : "N/A",
           status: task.status,
           assignedBy: task.assignedBy || { id: "", name: "N/A" },
           priority: task.priority,
@@ -243,7 +244,7 @@ export default function ManagerTasksPage() {
     const userMatch =
       selectedUser === "All" ||
       task.assignedTo?.name === selectedUser ||
-      (task.assignees && task.assignees.some(u => u.name === selectedUser));
+      (task.assignees && task.assignees.some((u) => u.name === selectedUser));
 
     const priorityMatch =
       selectedPriority === "All" || task.priority?.name === selectedPriority;
@@ -255,10 +256,54 @@ export default function ManagerTasksPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 text-gray-800 p-8 font-sans rounded-xl relative">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8 tracking-tight">
-        Tasks Assigned by You
-      </h1>
+    <div className="min-h-screen p-5 bg-[#f5f7fb] text-gray-900">
+      {/* PAGE HEADER */}
+      <div className="rounded-[32px] border border-gray-200 bg-white p-8 shadow-sm">
+        <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
+          {/* LEFT */}
+          <div>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">
+              Manager Panel
+            </p>
+
+            <h1 className="text-4xl font-black tracking-tight text-gray-900">
+              Assigned Tasks
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
+              Monitor all department task assignments, deadlines, employee
+              workload and operational status.
+            </p>
+          </div>
+
+          {/* STATS */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+              <p className="text-sm font-semibold text-gray-500">Total</p>
+
+              <h2 className="mt-2 text-3xl font-black text-gray-900">
+                {tasks.length}
+              </h2>
+            </div>
+
+            <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+              <p className="text-sm font-semibold text-gray-500">Active</p>
+
+              <h2 className="mt-2 text-3xl font-black text-blue-600">
+                {tasks.filter((t) => t.status === "ACTIVE").length}
+              </h2>
+            </div>
+
+            <div className="rounded-2xl bg-[#fafbff] px-6 py-5">
+              <p className="text-sm font-semibold text-gray-500">Delayed</p>
+
+              <h2 className="mt-2 text-3xl font-black text-rose-600">
+                {tasks.filter((t) => t.status === "DELAYED").length}
+              </h2>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {error && (
         <div className="bg-red-100 border border-red-300 text-red-800 p-4 rounded-lg mb-6 shadow-sm">
@@ -267,85 +312,83 @@ export default function ManagerTasksPage() {
       )}
 
       {/* Filters */}
-      <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="flex flex-col">
-          <label
-            htmlFor="user"
-            className="block text-sm font-medium text-gray-600 mb-1"
-          >
-            Filter by User
-          </label>
-          {loadingUsers ? (
-            <p className="text-sm text-gray-500">Loading...</p>
-          ) : (
-            <SelectField value={selectedUser} onValueChange={setSelectedUser}>
-              <SelectTrigger className="w-full bg-white border-gray-300">
-                <SelectValue placeholder="All" />
+      <div className="my-8 rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {/* USER */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-600">
+              Filter by User
+            </label>
+
+            {loadingUsers ? (
+              <p className="text-sm text-gray-500">Loading...</p>
+            ) : (
+              <SelectField value={selectedUser} onValueChange={setSelectedUser}>
+                <SelectTrigger className="h-12 rounded-2xl border-gray-200 bg-white">
+                  <SelectValue placeholder="All Users" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem value="All">All Users</SelectItem>
+
+                  {users.map((user) => (
+                    <SelectItem key={user.id} value={user.name}>
+                      {user.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </SelectField>
+            )}
+          </div>
+
+          {/* STATUS */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-600">
+              Filter by Status
+            </label>
+
+            <SelectField
+              value={selectedStatus}
+              onValueChange={setSelectedStatus}
+            >
+              <SelectTrigger className="h-12 rounded-2xl border-gray-200 bg-white">
+                <SelectValue placeholder="All Status" />
               </SelectTrigger>
+
               <SelectContent>
                 <SelectItem value="All">All</SelectItem>
-                {users.map((user) => (
-                  <SelectItem key={user.id} value={user.name}>
-                    {user.name}
+                <SelectItem value="ACTIVE">Active</SelectItem>
+                <SelectItem value="COMPLETED">Completed</SelectItem>
+                <SelectItem value="DELAYED">Delayed</SelectItem>
+              </SelectContent>
+            </SelectField>
+          </div>
+
+          {/* PRIORITY */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-600">
+              Filter by Priority
+            </label>
+
+            <SelectField
+              value={selectedPriority}
+              onValueChange={setSelectedPriority}
+            >
+              <SelectTrigger className="h-12 rounded-2xl border-gray-200 bg-white">
+                <SelectValue placeholder="All Priority" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="All">All</SelectItem>
+
+                {priorities.map((priority) => (
+                  <SelectItem key={priority.id} value={priority.name}>
+                    {priority.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </SelectField>
-          )}
-        </div>
-        <div className="flex flex-col">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Filter by Status
-          </label>
-          <SelectField value={selectedStatus} onValueChange={setSelectedStatus}>
-            <SelectTrigger className="w-full bg-white border-gray-300">
-              <SelectValue placeholder="All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All">All</SelectItem>
-              <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="COMPLETED">Completed</SelectItem>
-              <SelectItem value="DELAYED">Delayed</SelectItem>
-            </SelectContent>
-          </SelectField>
-        </div>
-
-        <div className="flex flex-col">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Filter by Priority
-          </label>
-
-          <SelectField
-            value={selectedPriority}
-            onValueChange={setSelectedPriority}
-          >
-            <SelectTrigger className="w-full bg-white border-gray-300">
-              <SelectValue placeholder="All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All">All</SelectItem>
-              {priorities.map((priority) => (
-                <SelectItem key={priority.id} value={priority.name}>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{
-                        backgroundColor:
-                          priority.name === "High"
-                            ? "#ef4444" // red
-                            : priority.name === "Medium"
-                              ? "#f59e0b" // amber
-                              : priority.name === "Low"
-                                ? "#10b981" // emerald
-                                : "#6b7280",
-                      }}
-                    />
-                    {priority.name}
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </SelectField>
+          </div>
         </div>
       </div>
 
@@ -440,7 +483,7 @@ export default function ManagerTasksPage() {
                           {task.department || "N/A"}
                         </p>
                         <p
-                          className={`font-semibold ${TASK_STATUS_CONFIG[task.status as TaskStatus]?.colorClass || ""}`}
+                          className={`font-semibold ${TASK_STATUS_CONFIG[task.status as TaskStatus]?.text || ""}`}
                         >
                           <span className="font-semibold text-gray-700">
                             Status:
@@ -468,27 +511,25 @@ export default function ManagerTasksPage() {
       </div>
 
       {/* Task Detail Modal */}
-      {
-        selectedTaskId && (
+      {selectedTaskId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          onClick={() => setSelectedTaskId(null)}
+        >
           <div
-            className="fixed inset-0 flex items-center justify-center z-50 bg-transparent"
-            onClick={() => setSelectedTaskId(null)}
+            className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-[95%] max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative"
+            onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-[95%] max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative"
-              onClick={(e) => e.stopPropagation()}
+            <button
+              onClick={() => setSelectedTaskId(null)}
+              className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  text-gray-500 hover:text-red-600 text-lg font-semibold"
             >
-              <button
-                onClick={() => setSelectedTaskId(null)}
-                className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  text-gray-500 hover:text-red-600 text-lg font-semibold"
-              >
-                ✕
-              </button>
-              <ClientTaskDetail taskId={selectedTaskId} />
-            </div>
+              ✕
+            </button>
+            <ClientTaskDetail taskId={selectedTaskId} />
           </div>
-        )
-      }
-    </div >
+        </div>
+      )}
+    </div>
   );
 }

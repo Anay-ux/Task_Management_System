@@ -1,15 +1,24 @@
 // components/ui/input.tsx
+
 import React, { InputHTMLAttributes } from "react";
+import { cn } from "@/lib/util";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   className?: string;
 }
 
-export const Input = ({ className, ...props }: InputProps) => {
+export const Input = ({
+  className,
+  ...props
+}: InputProps) => {
   return (
     <input
       {...props}
-      className={` rounded-md p-2 w-full ${className} text-gray-800 focus:outline-none border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500`}
+      className={cn(
+        "h-11 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-700 outline-none transition-all",
+        "focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100",
+        className
+      )}
     />
   );
 };

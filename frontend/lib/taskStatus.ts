@@ -1,26 +1,58 @@
-export type TaskStatus = "ACTIVE" | "PENDING" | "COMPLETED" | "DELAYED";
+export type TaskStatus =
+  | "ACTIVE"
+  | "PENDING"
+  | "COMPLETED"
+  | "DELAYED";
 
 export const TASK_STATUS_CONFIG: Record<
   TaskStatus,
   {
     label: string;
-    colorClass: string;
+
+    text: string;
+
+    bg: string;
+
+    border: string;
   }
 > = {
   ACTIVE: {
     label: "ACTIVE",
-    colorClass: "text-blue-600",
+
+    text: "text-blue-700",
+
+    bg: "bg-blue-50",
+
+    border: "border-blue-100",
   },
+
   PENDING: {
     label: "PENDING",
-    colorClass: "text-amber-600",
+
+    text: "text-amber-700",
+
+    bg: "bg-amber-50",
+
+    border: "border-amber-100",
   },
+
   COMPLETED: {
     label: "COMPLETED",
-    colorClass: "text-emerald-600",
+
+    text: "text-emerald-700",
+
+    bg: "bg-emerald-50",
+
+    border: "border-emerald-100",
   },
+
   DELAYED: {
     label: "DELAYED",
-    colorClass: "text-rose-600",
+
+    text: "text-rose-700",
+
+    bg: "bg-rose-50",
+
+    border: "border-rose-100",
   },
 };

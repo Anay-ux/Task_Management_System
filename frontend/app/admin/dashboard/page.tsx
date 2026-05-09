@@ -17,7 +17,13 @@ import MultiSelect from "@/components/MultiSelect";
 import ClientTaskDetail from "@/components/ClientTaskDetail";
 import API_BASE_URL from "@/lib/api";
 
-import { Plus, X } from "lucide-react";
+import {
+  ClipboardList,
+  Activity,
+  CheckCircle2,
+  AlertTriangle,
+  X, Plus
+} from "lucide-react";
 
 interface UserResponse {
   id: string;
@@ -334,7 +340,7 @@ const DashboardPage = () => {
     { label: "Active", value: activeTasks, color: "#6366f1" }, // indigo-500
     { label: "Completed", value: completedTasks, color: "#10b981" }, // emerald-500
     { label: "Delayed", value: delayedTasks, color: "#f59e0b" }, // amber-500
-  ].filter((d) => d.value > 0);
+  ];
 
   const totalChartValue = chartData.reduce((acc, curr) => acc + curr.value, 0);
   let cumulativePercent = 0;
@@ -439,133 +445,370 @@ const DashboardPage = () => {
   };
 
   return (
-    <div className="min-h-screen text-gray-900 p-4 md:p-6 lg:p-8 font-sans select-none">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
-          Dashboard
-        </h1>
-        <div className="flex gap-3 w-full sm:w-auto">
-          <Button
-            size="sm"
+  <div className="min-h-screen bg-[#F4F7FE] p-1">
+
+    {/* HERO HEADER */}
+    <div className="relative overflow-visible rounded-b-2xl bg-gradient-to-r from-[#041541] via-[#0a2152] to-[#1a3280] px-8 pb-32 pt-10 shadow-[0_25px_60px_rgba(37,99,235,0.35)] ">
+
+      {/* Background Effects */}
+      <div className="absolute -left-16 top-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+
+      <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-black/10 blur-3xl" />
+
+      <div className="absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-cyan-300/20 blur-3xl" />
+
+      {/* HEADER CONTENT */}
+      <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-100">
+            Cynox Security LLP
+          </p>
+
+          <h1 className="mt-4 text-5xl font-black tracking-tight text-white">
+            Master Admin Dashboard
+          </h1>
+
+          <p className="mt-5 max-w-xl text-lg leading-8 text-blue-100">
+            Monitor operational workflows, task performance and organizational productivity.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
             onClick={() => setIsAddDeptModalOpen(true)}
-            className="bg-white hover:bg-gray-50 text-indigo-600 border border-indigo-200 shadow-sm rounded-lg px-4 py-2 text-sm w-full sm:w-auto font-medium transition-all"
+            className="rounded-2xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20"
           >
             + Add Department
-          </Button>
-          <Button
-            size="sm"
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsModalOpen(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md rounded-lg px-4 py-2 text-sm w-full sm:w-auto font-medium transition-all"
+            className="rounded-2xl bg-white px-6 py-3 text-sm font-bold text-blue-700 shadow-xl transition-all hover:-translate-y-0.5 hover:bg-blue-50"
           >
-            + Create New Task
-          </Button>
+            + Create Task
+          </button>
         </div>
       </div>
 
-      {/* MAIN GRID LAYOUT */}
-      <div className="flex flex-col xl:flex-row gap-6">
-        {/* LEFT COLUMN: ANALYTICS & SIDEBAR */}
-        <div className="w-full xl:w-80 flex flex-col gap-6 shrink-0 order-2 xl:order-1">
-          <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-4">
-            <Card className="bg-white/80 backdrop-blur-sm border-indigo-100 shadow-sm">
-              <CardContent className="p-4 flex flex-col items-center justify-center">
-                <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                  Total Tasks Assigned
-                </p>
-                <p className="text-3xl font-bold text-gray-800 mt-1">
-                  {totalTasks}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="bg-indigo-50 border-indigo-100 shadow-sm">
-              <CardContent className="p-3 flex flex-col items-center justify-center text-center">
-                <p className="text-[10px] text-indigo-600 font-bold uppercase">
-                  Active Tasks
-                </p>
-                <p className="text-xl font-bold text-indigo-800">
-                  {activeTasks}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="bg-amber-50 border-amber-100 shadow-sm">
-              <CardContent className="p-3 flex flex-col items-center justify-center text-center">
-                <p className="text-[10px] text-amber-600 font-bold uppercase">
-                  Delayed Tasks
-                </p>
-                <p className="text-xl font-bold text-amber-800">
-                  {delayedTasks}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+      {/* FLOATING STATS */}
+<div className="relative z-20 mt-8 lg:absolute lg:-bottom-20 lg:left-8 lg:right-8">
+  
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-          {/* Donut Chart */}
-          <Card className="bg-white border-gray-200 shadow-sm overflow-hidden">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-gray-700">
+    {/* TOTAL */}
+    <div className="rounded-2xl bg-white p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+      <div className="flex items-center justify-between gap-4">
+
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-500">
+            Total Tasks
+          </p>
+
+          <h2 className="mt-2 text-3xl font-black text-gray-800 sm:text-4xl">
+            {totalTasks}
+          </h2>
+        </div>
+
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-100">
+          <ClipboardList className="h-7 w-7 text-indigo-600" />
+        </div>
+      </div>
+    </div>
+
+    {/* ACTIVE */}
+    <div className="rounded-2xl bg-white p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+      <div className="flex items-center justify-between gap-4">
+
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-500">
+            Active Tasks
+          </p>
+
+          <h2 className="mt-2 text-3xl font-black text-blue-600 sm:text-4xl">
+            {activeTasks}
+          </h2>
+        </div>
+
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
+          <Activity className="h-7 w-7 text-blue-600" />
+        </div>
+      </div>
+    </div>
+
+    {/* COMPLETED */}
+    <div className="rounded-2xl bg-white p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+      <div className="flex items-center justify-between gap-4">
+
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-500">
+            Completed
+          </p>
+
+          <h2 className="mt-2 text-3xl font-black text-emerald-600 sm:text-4xl">
+            {completedTasks}
+          </h2>
+        </div>
+
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100">
+          <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+        </div>
+      </div>
+    </div>
+
+    {/* DELAYED */}
+    <div className="rounded-2xl bg-white p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+      <div className="flex items-center justify-between gap-4">
+
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-500">
+            Delayed
+          </p>
+
+          <h2 className="mt-2 text-3xl font-black text-rose-600 sm:text-4xl">
+            {delayedTasks}
+          </h2>
+        </div>
+
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-100">
+          <AlertTriangle className="h-7 w-7 text-rose-600" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+    </div>
+
+    {/* CONTENT */}
+    <div className="px-4 pb-5 pt-8 lg:mt-28 lg:p-5">
+
+      {/* FILTERS */}
+      <div className="rounded-3xl">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+          <SelectField value={filterDept} onValueChange={setFilterDept}>
+            <SelectTrigger>
+              <SelectValue placeholder="Department" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="All">
+                All Departments
+              </SelectItem>
+
+              {departments.map((d) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </SelectField>
+
+          <SelectField value={filterUser} onValueChange={setFilterUser}>
+            <SelectTrigger>
+              <SelectValue placeholder="User" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="All">
+                All Users
+              </SelectItem>
+
+              {(filterDept === "All"
+                ? allUsers
+                : allUsers.filter(
+                    (u) => u.departmentId === filterDept
+                  )
+              ).map((u) => (
+                <SelectItem key={u.id} value={u.id}>
+                  {u.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </SelectField>
+
+        </div>
+      </div>
+
+      {/* MAIN CONTENT */}
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
+
+        {/* RECENT TASKS */}
+        <Card className="rounded-3xl border border-gray-100 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.04)]">
+
+          <CardHeader className="border-b border-gray-100 p-6">
+            <div>
+              <CardTitle className="text-2xl font-bold text-gray-800">
+                Recent Tasks
+              </CardTitle>
+
+              <p className="mt-1 text-sm text-gray-500">
+                Latest assigned operational tasks.
+              </p>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-6">
+
+            <div className="space-y-4">
+
+              {filteredRecentTasks.length > 0 ? (
+                filteredRecentTasks.map((task) => (
+                  <div
+                    key={task.id}
+                    onClick={() => setSelectedTaskId(task.id)}
+                    className="group cursor-pointer rounded-2xl border border-gray-100 bg-gray-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:bg-white hover:shadow-xl"
+                  >
+
+                    <div className="flex items-start justify-between gap-4">
+
+                      <div className="flex-1">
+
+                        <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-500 shadow-sm">
+                          CYN-0{task.readableId}
+                        </span>
+
+                        <h3 className="mt-4 text-lg font-bold text-gray-800 transition-colors group-hover:text-indigo-600">
+                          {task.title}
+                        </h3>
+
+                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-500">
+                          {task.description}
+                        </p>
+
+                        <div className="mt-5 flex flex-wrap gap-2">
+
+                          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+                            {task.assignees?.map((a) => a.name).join(", ") || "N/A"}
+                          </span>
+
+                          <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-gray-600 shadow-sm">
+                            {task.deadline
+                              ? format(new Date(task.deadline), "PPP")
+                              : "N/A"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {task.priority && (
+                        <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-sm">
+
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{
+                              backgroundColor: task.priority.color,
+                            }}
+                          />
+
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-gray-600">
+                            {task.priority.name}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-2xl border border-dashed border-gray-200 py-14 text-center text-gray-400">
+                  No recent tasks available.
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* RIGHT SIDE */}
+        <div className="space-y-6">
+
+          {/* ANALYTICS */}
+          <Card className="rounded-3xl border border-gray-100 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.04)]">
+
+            <CardHeader className="border-b border-gray-100 p-6">
+              <CardTitle className="text-xl font-bold text-gray-800">
                 Tasks Analytics
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col pb-6">
-              <div className="flex justify-center items-center">
-                {totalChartValue === 0 ? (
-                  <div className="h-40 w-40 rounded-full border-4 border-gray-100 flex items-center justify-center text-xs text-gray-400">
-                    No Data
-                  </div>
-                ) : (
-                  <div className="relative w-48 h-48">
-                    <svg
-                      viewBox="0 0 120 120"
-                      className="w-full h-full transform -rotate-90"
-                    >
-                      {chartData.map((slice, i) => {
-                        const percent = slice.value / totalChartValue;
-                        const radius = 50;
-                        const circumference = 2 * Math.PI * radius;
-                        const strokeDasharray = `${percent * circumference
-                          } ${circumference}`;
-                        const strokeDashoffset =
-                          -cumulativePercent * circumference;
-                        cumulativePercent += percent;
 
-                        return (
-                          <circle
-                            key={i}
-                            cx="60"
-                            cy="60"
-                            r={radius}
-                            fill="transparent"
-                            stroke={slice.color}
-                            strokeWidth="12"
-                            strokeDasharray={strokeDasharray}
-                            strokeDashoffset={strokeDashoffset}
-                            strokeLinecap="butt"
-                            className="transition-all duration-1000 ease-out"
-                          />
-                        );
-                      })}
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center flex-col">
-                      <span className="text-3xl font-bold text-gray-800">
-                        {totalChartValue}
-                      </span>
-                      <span className="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                        Total
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
+            <CardContent className="flex flex-col items-center p-6">
 
-              {/* Legend */}
-              <div className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2">
+              {totalChartValue === 0 ? (
+                <div className="flex h-52 w-52 items-center justify-center rounded-full border-8 border-gray-100 text-sm text-gray-400">
+                  No Data
+                </div>
+              ) : (
+                <div className="relative h-56 w-56">
+
+                  <svg
+                    viewBox="0 0 120 120"
+                    className="h-full w-full -rotate-90"
+                  >
+                    {chartData.map((slice, i) => {
+                      const percent =
+                        slice.value / totalChartValue;
+
+                      const radius = 50;
+
+                      const circumference =
+                        2 * Math.PI * radius;
+
+                      const strokeDasharray = `${
+                        percent * circumference
+                      } ${circumference}`;
+
+                      const strokeDashoffset =
+                        -cumulativePercent *
+                        circumference;
+
+                      cumulativePercent += percent;
+
+                      return (
+                        <circle
+                          key={i}
+                          cx="60"
+                          cy="60"
+                          r={radius}
+                          fill="transparent"
+                          stroke={slice.color}
+                          strokeWidth="12"
+                          strokeDasharray={strokeDasharray}
+                          strokeDashoffset={strokeDashoffset}
+                        />
+                      );
+                    })}
+                  </svg>
+
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+
+                    <span className="text-4xl font-bold text-gray-800">
+                      {totalChartValue}
+                    </span>
+
+                    <span className="mt-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Total Tasks
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+
                 {chartData.map((item, index) => (
-                  <div key={index} className="flex items-center gap-1.5">
+                  <div
+                    key={index}
+                    className="flex items-center gap-2 rounded-full bg-gray-50 px-3 py-2"
+                  >
+
                     <span
-                      className="h-2 w-2 rounded-full ring-2 ring-white shadow-sm"
-                      style={{ backgroundColor: item.color }}
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{
+                        backgroundColor: item.color,
+                      }}
                     />
-                    <span className="text-xs text-gray-600 font-medium">
+
+                    <span className="text-xs font-medium text-gray-600">
                       {item.label}
                     </span>
                   </div>
@@ -573,401 +816,366 @@ const DashboardPage = () => {
               </div>
             </CardContent>
           </Card>
-        </div>
 
-        {/* RIGHT COLUMN: FILTERS & CONTENT */}
-        <div className="flex-1 order-1 xl:order-2 flex flex-col gap-6">
-          {/* Filter Bar */}
-          <div className="bg-white/80 p-4 rounded-xl border border-gray-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <SelectField value={filterDept} onValueChange={setFilterDept}>
-              <SelectTrigger>
-                <SelectValue placeholder="Department" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Departments</SelectItem>
-                {departments.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </SelectField>
+          {/* DELAYED TASKS */}
+          <Card className="rounded-3xl border border-rose-100 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.04)]">
 
-            <SelectField value={filterUser} onValueChange={setFilterUser}>
-              <SelectTrigger>
-                <SelectValue placeholder="User" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Users</SelectItem>
-                {(filterDept === "All"
-                  ? allUsers
-                  : allUsers.filter((u) => u.departmentId === filterDept)
-                ).map((u) => (
-                  <SelectItem key={u.id} value={u.id}>
-                    {u.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </SelectField>
-          </div>
-          <div className="grid grid-cols-1 gap-6">
-            {/* Recent Tasks */}
-            <Card className="rounded-xl shadow-lg bg-white/90 backdrop-blur-sm border border-gray-200">
-              <CardHeader className="p-4 md:p-6 border-b border-gray-200">
-                <CardTitle className="text-lg md:text-xl font-semibold text-gray-800">
-                  Recent Tasks
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 md:p-6">
-                <ul className="space-y-4">
-                  {filteredRecentTasks.length > 0 ? (
-                    filteredRecentTasks.map((task) => (
-                      <li
-                        key={task.id}
-                        onClick={() => setSelectedTaskId(task.id)}
-                        className="relative p-4 border border-gray-200 rounded-lg bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-indigo-200 transition duration-200 cursor-pointer"
-                      >
-                        {task.priority && (
-                          <div className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  flex items-center gap-1.5 shrink-0 bg-gray-50 px-2 py-1 rounded-full border border-gray-100">
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ backgroundColor: task.priority.color }}
-                            />
-                            <span className="text-[10px] uppercase font-bold text-gray-600">
-                              {task.priority.name}
-                            </span>
-                          </div>
-                        )}
-                        <div>
-                          <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded mb-1 inline-block">
-                            CYN-0{task.readableId}
-                          </span>
-                          <p className="text-sm text-gray-600 mb-1">
-                            <strong>Title:</strong>{" "}
-                            <span className="font-medium text-gray-800">
-                              {task.title}
-                            </span>
-                          </p>
-                          <p className="text-sm text-gray-600 mb-1 line-clamp-1">
-                            <strong>Desc:</strong> {task.description}
-                          </p>
-                          <p className="text-sm text-gray-600 mb-1">
-                            <strong>Assigned To:</strong>{" "}
-                            <span className="font-medium text-gray-800">
-                              {task.assignees && task.assignees.length > 0
-                                ? task.assignees.map(a => a.name).join(", ")
-                                : "N/A"}
-                            </span>
-                          </p>
-                          <p className="text-sm text-gray-600">
-                            <strong>Deadline:</strong>{" "}
-                            {task.deadline
-                              ? format(new Date(task.deadline), "PPPpp")
-                              : "N/A"}
-                          </p>
-                        </div>
-                      </li>
-                    ))
-                  ) : (
-                    <li className="p-4 text-gray-500 text-center text-sm">
-                      No recent tasks.
-                    </li>
-                  )}
-                </ul>
-              </CardContent>
-            </Card>
+            <CardHeader className="border-b border-rose-100 p-6">
+              <CardTitle className="text-xl font-bold text-rose-600">
+                Delayed Tasks
+              </CardTitle>
+            </CardHeader>
 
-            {/* Delayed Tasks */}
-            <Card className="rounded-xl shadow-lg bg-white/90 backdrop-blur-sm border border-gray-200">
-              <CardHeader className="p-4 md:p-6 border-b border-gray-200">
-                <CardTitle className="text-lg md:text-xl font-semibold text-gray-800">
-                  Delayed Tasks
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 md:p-6">
-                <div className="space-y-4">
-                  {filteredDelayedTasks.length > 0 ? (
-                    filteredDelayedTasks.map((task) => (
-                      <div
-                        key={task.id}
-                        onClick={() => setSelectedTaskId(task.id)}
-                        className="relative flex flex-col p-4 border border-red-200 rounded-lg bg-red-50 shadow-sm hover:border-red-300 hover:shadow-md transition duration-200 cursor-pointer"
-                      >
-                        {task.priority && (
-                          <div className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  flex items-center gap-1.5 shrink-0 bg-gray-50 px-2 py-1 rounded-full border border-gray-100">
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ backgroundColor: task.priority.color }}
-                            />
-                            <span className="text-[10px] uppercase font-bold text-gray-600">
-                              {task.priority.name}
-                            </span>
-                          </div>
-                        )}
-                        <div className="flex-1">
-                          <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded mb-1 inline-block">
-                            CYN-0{task.readableId}
-                          </span>
-                          <p className="font-medium text-gray-700 text-base">
-                            {task.title}
-                          </p>
-                          <p className="text-sm text-red-500 mt-1">
-                            Overdue since:{" "}
-                            {task.deadline
-                              ? format(new Date(task.deadline), "PPPpp")
-                              : "N/A"}
-                          </p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-500 text-center text-sm">
-                      No delayed tasks.
+            <CardContent className="space-y-4 p-6">
+
+              {filteredDelayedTasks.length > 0 ? (
+                filteredDelayedTasks.map((task) => (
+                  <div
+                    key={task.id}
+                    onClick={() =>
+                      setSelectedTaskId(task.id)
+                    }
+                    className="cursor-pointer rounded-2xl border border-rose-100 bg-rose-50 p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  >
+
+                    <span className="text-xs font-semibold text-rose-500">
+                      CYN-0{task.readableId}
+                    </span>
+
+                    <h3 className="mt-2 font-semibold text-gray-800">
+                      {task.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm text-rose-500">
+                      Deadline:{" "}
+                      {task.deadline
+                        ? format(
+                            new Date(task.deadline),
+                            "PPPpp"
+                          )
+                        : "N/A"}
                     </p>
-                  )}
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-2xl border border-dashed border-rose-100 py-12 text-center text-sm text-gray-400">
+                  No delayed tasks.
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+              )}
+            </CardContent>
+          </Card>
 
-        {/* Task Lists */}
+        </div>
+      </div>
+    </div>
+
+                    {/* TASK DETAILS MODAL */}
+      {selectedTaskId && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    
+    <div className="relative  w-full max-w-7xl overflow-hiddenshadow-2xl">
+
+      {/* CLOSE BUTTON */}
+      <button
+        onClick={() => setSelectedTaskId(null)}
+        className="absolute right-5 top-5 z-10 rounded-xl p-2 transition hover:bg-gray-100"
+      >
+        <X className="h-5 w-5 text-gray-500" />
+      </button>
+
+      {/* CONTENT */}
+      <div className="h-full overflow-y-auto ">
+        <ClientTaskDetail taskId={selectedTaskId} />
       </div>
 
-      {/* Create Task Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white backdrop-blur-md text-gray-800 rounded-xl p-6 w-full max-w-md relative shadow-xl border border-gray-200">
-            <h2 className="text-2xl font-semibold mb-6 text-gray-900 text-center">
-              Create New Task {nextTaskId ? <span className="text-indigo-600">CYN-0{nextTaskId}</span> : ""}
-            </h2>
-            {isModalDataLoading ? (
-              <div className="text-center py-8">
-                <p className="text-gray-600">Loading data...</p>
-              </div>
-            ) : modalFetchError ? (
-              <div className="text-center py-8">
-                <p className="text-red-600">{modalFetchError}</p>
-                <Button onClick={() => setIsModalOpen(false)}>Close</Button>
-              </div>
-            ) : (
-              <form onSubmit={handleCreateTask} className="space-y-5">
-                <div>
-                  <label className="block mb-2 font-medium text-gray-700">
-                    Title
-                  </label>
-                  <Input
-                    className="bg-white"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block mb-2 font-medium text-gray-700">
-                    Description
-                  </label>
-                  <Textarea
-                    className="bg-white"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="gap-2">
-                  <label className="block mb-2 font-medium text-gray-700">
-                    Priority
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {priorities.map((p) => (
-                      <label
-                        key={p.id}
-                        className={`flex text-xs items-center gap-2 px-2 py-2 rounded-lg border cursor-pointer ${selectedPriorityId === p.id ? "border-indigo-500 bg-indigo-50" : "border-gray-300 bg-white"}`}
-                      >
-                        <input
-                          type="radio"
-                          name="priority"
-                          value={p.id}
-                          checked={selectedPriorityId === p.id}
-                          onChange={() => setSelectedPriorityId(p.id)}
-                          className="accent-indigo-600"
-                        />
-                        <span
-                          className="h-3 w-3 rounded-full"
-                          style={{ backgroundColor: p.color }}
-                        />
-                        <span className="text-xs text-gray-700">{p.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div className="w-full">
-                  <label className="block mb-2 font-medium text-gray-700">
-                    Deadline
-                  </label>
-                  <Input
-                    type="datetime-local"
-                    className="bg-white"
-                    value={deadline}
-                    onChange={(e) => setDeadline(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block mb-2 font-medium text-gray-700">
-                    Department
-                  </label>
-                  <SelectField
-                    value={selectedDeptId}
-                    onValueChange={setSelectedDeptId}
-                  >
-                    <SelectTrigger className="bg-white">
-                      <SelectValue placeholder="Select Department" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {departments.map((dep) => (
-                        <SelectItem key={dep.id} value={dep.id}>
-                          {dep.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </SelectField>
-                </div>
-                <div>
-                  <label className="block mb-2 font-medium text-gray-700">
-                    Assign To
-                  </label>
-                  <MultiSelect
-                    options={allUsers
-                      .filter(
-                        (u) =>
-                          u.departmentId === selectedDeptId && u.approved,
-                      )
-                      .map((user) => ({
-                        id: user.id,
-                        name: `${user.name} (${user.role || 'EMPLOYEE'})`
-                      }))}
-                    selectedIds={selectedUserIds}
-                    onChange={setSelectedUserIds}
-                    placeholder={selectedDeptId ? "Select Users..." : "Select Department First"}
-                    className={!selectedDeptId ? "opacity-50 pointer-events-none" : ""}
-                  />
-                </div>
+    </div>
+  </div>
+)}
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setIsModalOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white"
-                  >
-                    Create Task
-                  </Button>
-                </div>
-                {error && (
-                  <p className="text-red-600 text-sm flex items-center justify-center">
-                    {error}
-                  </p>
-                )}
-                {success && (
-                  <p className="flex items-center justify-center text-green-600 text-sm">
-                    {success}
-                  </p>
-                )}
-              </form>
-            )}
+      {/* CREATE TASK MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6 backdrop-blur-sm">
+  <div className="w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+
+    {/* HEADER */}
+    <div className="flex items-center justify-between border-b border-gray-100 px-8 py-6">
+      <div>
+        <h2 className="text-3xl font-bold text-gray-800">
+          Create New Task
+        </h2>
+
+        <p className="mt-1 text-sm text-gray-500">
+          Assign tasks to employees and departments.
+        </p>
+      </div>
+
+      <button
+        onClick={() => setIsModalOpen(false)}
+        className="rounded-xl p-2 transition hover:bg-gray-100"
+      >
+        <X className="h-5 w-5 text-gray-500" />
+      </button>
+    </div>
+
+    {/* BODY */}
+    <form
+      onSubmit={handleCreateTask}
+      className="max-h-[85vh] overflow-y-auto p-8"
+    >
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+
+        {/* LEFT SIDE */}
+        <div className="space-y-6">
+
+          {/* TITLE */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-700">
+              Task Title
+            </label>
+
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Enter task title"
+              className="h-12 rounded-xl border-gray-200"
+            />
           </div>
+
+          {/* DESCRIPTION */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-700">
+              Description
+            </label>
+
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Task description..."
+              className="min-h-[220px] rounded-xl border-gray-200"
+            />
+          </div>
+
+        </div>
+
+        {/* RIGHT SIDE */}
+        <div className="space-y-6">
+
+          {/* DEADLINE */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-700">
+              Deadline
+            </label>
+
+            <Input
+              type="datetime-local"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="h-12 rounded-xl border-gray-200"
+            />
+          </div>
+
+          {/* PRIORITY */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-700">
+              Priority
+            </label>
+
+            <SelectField
+              value={selectedPriorityId?.toString()}
+              onValueChange={(value) =>
+                setSelectedPriorityId(Number(value))
+              }
+            >
+              <SelectTrigger className="h-12 rounded-xl border-gray-200">
+                <SelectValue placeholder="Select Priority" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {priorities.map((priority) => (
+                  <SelectItem
+                    key={priority.id}
+                    value={priority.id.toString()}
+                  >
+                    {priority.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </SelectField>
+          </div>
+
+          {/* DEPARTMENT */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-700">
+              Department
+            </label>
+
+            <SelectField
+              value={selectedDeptId}
+              onValueChange={setSelectedDeptId}
+            >
+              <SelectTrigger className="h-12 rounded-xl border-gray-200">
+                <SelectValue placeholder="Select Department" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {departments.map((dept) => (
+                  <SelectItem
+                    key={dept.id}
+                    value={dept.id}
+                  >
+                    {dept.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </SelectField>
+          </div>
+
+          {/* USERS */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-gray-700">
+              Assign Users
+            </label>
+
+            <MultiSelect
+              options={allUsers.map((u) => ({
+                id: u.id,
+                name: u.name,
+              }))}
+              selectedIds={selectedUserIds}
+              onChange={setSelectedUserIds}
+              placeholder="Select employees"
+            />
+          </div>
+
+        </div>
+      </div>
+
+      {/* ERROR */}
+      {error && (
+        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
         </div>
       )}
 
-      {/* Add Department Modal */}
+      {/* SUCCESS */}
+      {success && (
+        <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-600">
+          {success}
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <div className="mt-8 flex justify-end gap-3 border-t border-gray-100 pt-6">
+
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(false)}
+          className="rounded-xl border border-gray-200 px-5 py-3 font-medium text-gray-600 transition hover:bg-gray-50"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
+        >
+          Create Task
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+      )}
+
+      {/* ADD DEPARTMENT MODAL */}
       {isAddDeptModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white text-gray-800 rounded-xl p-6 w-full max-w-sm relative shadow-xl border border-gray-200">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Add Department</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+
+          <div className="w-full max-w-lg rounded-3xl bg-white shadow-2xl">
+
+            {/* HEADER */}
+            <div className="flex items-center justify-between border-b border-gray-100 px-8 py-6">
+
+              <div>
+                <h2 className="text-2xl font-bold text-gray-800">
+                  Add Department
+                </h2>
+
+                <p className="mt-1 text-sm text-gray-500">
+                  Create and manage departments.
+                </p>
+              </div>
+
               <button
-                onClick={() => setIsAddDeptModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                onClick={() =>
+                  setIsAddDeptModalOpen(false)
+                }
+                className="rounded-xl p-2 transition hover:bg-gray-100"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5 text-gray-500" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateDepartment} className="space-y-5">
-              <div>
-                <label className="block mb-2 text-sm font-medium text-gray-700">
+            {/* BODY */}
+            <form
+              onSubmit={handleCreateDepartment}
+              className="space-y-5 p-8"
+            >
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-gray-700">
                   Department Name
                 </label>
+
                 <Input
-                  className="bg-gray-50 border-gray-200"
                   value={newDeptName}
-                  onChange={(e) => setNewDeptName(e.target.value)}
-                  placeholder="e.g. Engineering"
-                  autoFocus
-                  required
+                  onChange={(e) =>
+                    setNewDeptName(e.target.value)
+                  }
+                  placeholder="Enter department name"
+                  className="h-12 rounded-xl border-gray-200"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsAddDeptModalOpen(false)}
-                  className="w-full sm:w-auto"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white w-full sm:w-auto"
-                >
-                  Create
-                </Button>
-              </div>
-
               {deptError && (
-                <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg flex items-center justify-center mt-2">
-                  <span className="font-medium mr-1">Error:</span> {deptError}
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                  {deptError}
                 </div>
               )}
+
               {deptSuccess && (
-                <div className="p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-center justify-center mt-2 font-medium">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-600">
                   {deptSuccess}
                 </div>
               )}
+
+              <div className="flex justify-end gap-3 pt-4">
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsAddDeptModalOpen(false)
+                  }
+                  className="rounded-xl border border-gray-200 px-5 py-3 font-medium text-gray-600 transition hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
+                >
+                  Create Department
+                </button>
+              </div>
             </form>
           </div>
         </div>
       )}
-
-      {/* Task Detail Modal */}
-      {selectedTaskId && (
-        <div
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/20 backdrop-blur-sm"
-          onClick={() => setSelectedTaskId(null)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-[95%] max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setSelectedTaskId(null)}
-              className="absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm  text-gray-500 hover:text-red-600 text-lg font-semibold w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition"
-            >
-              ✕
-            </button>
-            <ClientTaskDetail taskId={selectedTaskId} />
-          </div>
-        </div>
-      )}
-    </div>
-  );
+    
+  </div>
+);
 };
 
 export default DashboardPage;

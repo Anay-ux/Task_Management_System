@@ -1,18 +1,40 @@
 "use client";
+
+import Image from "next/image";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Menu, User, Home, Users, Clipboard, LogOut, X } from "lucide-react";
+import {
+  Menu,
+  User,
+  Home,
+  Users,
+  Clipboard,
+  LogOut,
+  X,
+} from "lucide-react";
 
 import { SidebarLink } from "@/components/sidebarLinkComponent";
 import API_BASE_URL from "@/lib/api";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default function AdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [adminName, setAdminName] = useState("Admin");
-  const [isMobile, setIsMobile] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] =
+    useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [dropdownOpen, setDropdownOpen] =
+    useState(false);
+
+  const [adminName, setAdminName] =
+    useState("Admin");
+
+  const [isMobile, setIsMobile] =
+    useState(false);
+
+  const dropdownRef =
+    useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -20,33 +42,58 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     };
 
     checkMobile();
-    window.addEventListener("resize", checkMobile);
 
-    return () => window.removeEventListener("resize", checkMobile);
+    window.addEventListener(
+      "resize",
+      checkMobile
+    );
+
+    return () =>
+      window.removeEventListener(
+        "resize",
+        checkMobile
+      );
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (
+      event: MouseEvent
+    ) => {
       if (
         dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        !dropdownRef.current.contains(
+          event.target as Node
+        )
       ) {
         setDropdownOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () =>
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
   }, []);
 
   useEffect(() => {
     const fetchUser = async () => {
-      const token = localStorage.getItem("token");
+      const token =
+        localStorage.getItem("token");
 
-      const res = await fetch(`${API_BASE_URL}/api/users/me`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await fetch(
+        `${API_BASE_URL}/api/users/me`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       if (res.ok) {
         const data = await res.json();
@@ -62,13 +109,18 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       localStorage.removeItem("token");
       window.location.href = "/";
     } catch (err) {
-      console.error("Logout failed", err);
+      console.error(
+        "Logout failed",
+        err
+      );
     }
   };
 
   const toggleSidebar = () => {
     if (isMobile) {
-      setMobileSidebarOpen(!mobileSidebarOpen);
+      setMobileSidebarOpen(
+        !mobileSidebarOpen
+      );
     } else {
       setSidebarOpen(!sidebarOpen);
     }
@@ -81,128 +133,300 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50">
-      {/* Mobile Overlay */}
-      {isMobile && mobileSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setMobileSidebarOpen(false)}
-        />
-      )}
+    <div className="flex h-screen overflow-hidden bg-[#f5f7fb]">
 
-      {/* Sidebar - Desktop */}
-      <div
-        className={`${sidebarOpen ? "w-64" : "w-14"
-          } bg-slate-900 border-r border-slate-800 text-white transition-all duration-300 hidden lg:flex flex-col`}
+      {/* MOBILE OVERLAY */}
+      {isMobile &&
+        mobileSidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+            onClick={() =>
+              setMobileSidebarOpen(false)
+            }
+          />
+        )}
+
+      {/* DESKTOP SIDEBAR */}
+      <aside
+        className={`${
+          sidebarOpen
+            ? "w-80"
+            : "w-20"
+        } hidden lg:flex flex-col border-r border-slate-800 bg-[#111827] transition-all duration-300`}
       >
-        <div className="p-4 flex items-center justify-between">
-          {sidebarOpen && (
-            <h1 className="text-xl font-bold text-white tracking-wide">Admin Panel</h1>
-          )}
-          <button onClick={toggleSidebar} className="p-1 text-slate-400 hover:text-white transition-colors">
-            <Menu className="h-6 w-6" />
-          </button>
-        </div>
-        <nav className="mt-8 flex-1">
-          <SidebarLink
-            href="/admin/dashboard"
-            icon={<Home />}
-            label="Dashboard"
-            sidebarOpen={sidebarOpen}
-          />
-          <SidebarLink
-            href="/admin/users"
-            icon={<Users />}
-            label="Users"
-            sidebarOpen={sidebarOpen}
-          />
-          <SidebarLink
-            href="/admin/tasks"
-            icon={<Clipboard />}
-            label="Tasks"
-            sidebarOpen={sidebarOpen}
-          />
-        </nav>
-      </div>
 
-      {/* Sidebar - Mobile (Slide-in) */}
-      <div
-        className={`fixed top-0 left-0 h-full w-64 bg-slate-900 border-r border-slate-800 text-white z-50 transform transition-transform duration-300 lg:hidden ${mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-      >
-        <div className="p-4 flex items-center justify-between border-b border-slate-800">
-          <h1 className="text-xl font-bold text-white tracking-wide">Admin Panel</h1>
-          <button onClick={() => setMobileSidebarOpen(false)} className="p-1 text-slate-400 hover:text-white transition-colors">
-            <X className="h-6 w-6" />
-          </button>
-        </div>
-        <nav className="mt-8" onClick={closeMobileSidebar}>
-          <SidebarLink
-            href="/admin/dashboard"
-            icon={<Home />}
-            label="Dashboard"
-            sidebarOpen={true}
-          />
-          <SidebarLink
-            href="/admin/users"
-            icon={<Users />}
-            label="Users"
-            sidebarOpen={true}
-          />
-          <SidebarLink
-            href="/admin/tasks"
-            icon={<Clipboard />}
-            label="Tasks"
-            sidebarOpen={true}
-          />
-        </nav>
-      </div>
+        {/* TOP */}
+        <div className="flex h-24 items-center justify-between border-b border-slate-800 px-5">
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden relative">
-        {/* Background Decorators */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-          <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-gradient-to-br from-indigo-200/20 to-purple-200/20 blur-3xl"></div>
-          <div className="absolute top-[20%] -right-[5%] w-[30%] h-[50%] rounded-full bg-gradient-to-br from-blue-200/20 to-cyan-200/20 blur-3xl"></div>
-          <div className="absolute -bottom-[10%] left-[20%] w-[50%] h-[40%] rounded-full bg-gradient-to-br from-purple-200/20 to-indigo-200/20 blur-3xl"></div>
-        </div>
-        {/* Top Navbar */}
-        <header className="bg-slate-900 border-b border-slate-800 shadow-sm z-10 sticky top-0">
-          <div className="flex items-center justify-between px-4 lg:px-6 py-4">
-            <div className="flex items-center gap-3">
-              {/* Mobile Hamburger Button */}
+          {/* OPEN SIDEBAR */}
+          {sidebarOpen ? (
+            <div className="flex w-full items-center justify-between gap-3">
+{/* LOGO */}
+              <div className="flex items-center gap-3 overflow-hidden">
+
+                <Image
+                  src="/cynox-logo.png"
+                  alt="Cynox Security"
+                  width={140}
+                  height={40}
+                  className="h-15 w-auto object-contain"
+                  priority
+                />
+
+              </div>
+
+              
+              {/* TOGGLE */}
               <button
                 onClick={toggleSidebar}
-                className="p-1 lg:hidden text-slate-400 hover:text-white hover:bg-slate-800 rounded"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-all hover:bg-slate-800 hover:text-white"
               >
-                <Menu className="h-6 w-6" />
+                <Menu className="h-5 w-5" />
               </button>
-              <h2 className="text-lg lg:text-xl font-semibold text-white tracking-wide">
-                {adminName} Dashboard
-              </h2>
+            </div>
+          ) : (
+
+            /* COLLAPSED */
+            <div className="flex w-full flex-col items-center gap-4">
+
+              <button
+                onClick={toggleSidebar}
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-all hover:bg-slate-800 hover:text-white"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* NAVIGATION */}
+        <div className="flex-1 overflow-y-auto py-6">
+
+          <div className="mb-6 px-5">
+
+            {sidebarOpen && (
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">
+                Navigation
+              </p>
+            )}
+          </div>
+
+          <SidebarLink
+            href="/admin/dashboard"
+            icon={<Home className="h-5 w-5" />}
+            label="Dashboard"
+            sidebarOpen={sidebarOpen}
+          />
+
+          <SidebarLink
+            href="/admin/users"
+            icon={<Users className="h-5 w-5" />}
+            label="Users"
+            sidebarOpen={sidebarOpen}
+          />
+
+          <SidebarLink
+            href="/admin/tasks"
+            icon={
+              <Clipboard className="h-5 w-5" />
+            }
+            label="Tasks"
+            sidebarOpen={sidebarOpen}
+          />
+        </div>
+
+        {/* FOOTER */}
+        <div className="border-t border-slate-800 p-5">
+
+          <div
+            className={`flex items-center ${
+              sidebarOpen
+                ? "gap-3"
+                : "justify-center"
+            }`}
+          >
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-800">
+              <User className="h-5 w-5 text-slate-300" />
             </div>
 
-            {/* Profile Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center space-x-2 focus:outline-none hover:bg-slate-800 p-1 pr-3 rounded-full transition-colors"
-              >
-                <div className="h-9 w-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
-                  <User className="h-5 w-5 text-slate-300" />
-                </div>
-                <span className="hidden md:inline text-slate-200 font-medium">
+            {sidebarOpen && (
+              <div className="overflow-hidden">
+
+                <p className="truncate text-sm font-semibold text-white">
                   {adminName}
-                </span>
+                </p>
+
+                <p className="text-xs text-slate-400">
+                  Administrator
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* MOBILE SIDEBAR */}
+      <aside
+        className={`fixed left-0 top-0 z-50 h-full w-[280px] border-r border-slate-800 bg-[#111827] transition-transform duration-300 lg:hidden ${
+          mobileSidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full"
+        }`}
+      >
+
+        {/* TOP */}
+        <div className="flex h-24 items-center justify-between border-b border-slate-800 px-5">
+
+          {/* LOGO */}
+          <div className="flex items-center gap-3">
+
+            <Image
+              src="/cynox-logo.png"
+              alt="Cynox Security"
+              width={140}
+              height={40}
+              className="h-9 w-auto object-contain"
+              priority
+            />
+          </div>
+
+          {/* CLOSE */}
+          <button
+            onClick={() =>
+              setMobileSidebarOpen(false)
+            }
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-all hover:bg-slate-800 hover:text-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* NAV */}
+        <div
+          className="py-6"
+          onClick={closeMobileSidebar}
+        >
+
+          <SidebarLink
+            href="/admin/dashboard"
+            icon={<Home className="h-5 w-5" />}
+            label="Dashboard"
+            sidebarOpen={true}
+          />
+
+          <SidebarLink
+            href="/admin/users"
+            icon={<Users className="h-5 w-5" />}
+            label="Users"
+            sidebarOpen={true}
+          />
+
+          <SidebarLink
+            href="/admin/tasks"
+            icon={
+              <Clipboard className="h-5 w-5" />
+            }
+            label="Tasks"
+            sidebarOpen={true}
+          />
+        </div>
+
+        {/* MOBILE FOOTER */}
+        <div className="mt-auto border-t border-slate-800 p-5">
+
+          <div className="flex items-center gap-3">
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-800">
+              <User className="h-5 w-5 text-slate-300" />
+            </div>
+
+            <div className="overflow-hidden">
+
+              <p className="truncate text-sm font-semibold text-white">
+                {adminName}
+              </p>
+
+              <p className="text-xs text-slate-400">
+                Administrator
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN */}
+      <div className="relative flex flex-1 flex-col overflow-hidden">
+
+        {/* TOPBAR */}
+        <header className="sticky top-0 z-30 border-b border-gray-200 bg-[#111827] backdrop-blur-xl">
+
+          <div className="flex h-20 items-center justify-between px-4 lg:px-8">
+
+            {/* LEFT */}
+            <div className="flex items-center gap-4">
+
+              {/* MOBILE TOGGLE */}
+              <button
+                onClick={toggleSidebar}
+                className="flex h-11 w-11 items-center justify-center rounded-2xl border border-gray-200 bg-white text-gray-700 shadow-sm lg:hidden"
+              >
+                <Menu className="h-5 w-5" />
               </button>
 
+              <div>
+
+                <h2 className="text-2xl font-black tracking-tight text-white">
+                  Admin Panel
+                </h2>
+
+                <p className="text-sm text-gray-500">
+                  Manage Cynox operations efficiently
+                </p>
+              </div>
+            </div>
+
+            {/* RIGHT */}
+            <div
+              className="relative"
+              ref={dropdownRef}
+            >
+
+              <button
+                onClick={() =>
+                  setDropdownOpen(
+                    !dropdownOpen
+                  )
+                }
+                className="flex items-center gap-3 rounded-2xl px-3 py-2 shadow-sm transition-all hover:bg-gray-800"
+              >
+
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600">
+                  <User className="h-5 w-5 text-white" />
+                </div>
+
+                <div className="hidden text-left md:block">
+
+                  <p className="text-sm font-bold text-white">
+                    {adminName}
+                  </p>
+
+                  <p className="text-xs text-gray-500">
+                    Administrator
+                  </p>
+                </div>
+              </button>
+
+              {/* DROPDOWN */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-xl z-50 overflow-hidden">
+                <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+
                   <button
                     onClick={handleLogout}
-                    className="flex items-center w-full px-4 py-3 text-sm text-red-600 font-medium hover:bg-red-50 transition-colors"
+                    className="flex w-full items-center gap-3 px-5 py-4 text-sm font-semibold text-red-600 transition-all hover:bg-red-50"
                   >
-                    <LogOut className="w-4 h-4 mr-2" />
+
+                    <LogOut className="h-4 w-4" />
                     Logout
                   </button>
                 </div>
@@ -211,8 +435,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Dynamic Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
+        {/* CONTENT */}
+        <main className="flex-1 overflow-y-auto">
+          {children}
+        </main>
       </div>
     </div>
   );
